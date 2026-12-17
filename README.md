@@ -35,11 +35,12 @@ When you want it on a real project, open the repository and run `/factory:init`.
 | `/factory:dev <task>` | Tech lead → developer → code review → self-test → doc sync → QA handoff |
 | `/factory:qa <task>` | Test plan → backend and E2E tests → run with evidence → done, or bugs |
 | `/factory:cr <task>` | Review and security audit of the task's MRs/PRs, human verdict, comments and status |
+| `/factory:discover --project\|<initiative>` | Discovery (on by default): interviews you about the pain, clears loose ends and lists the keys and accounts needed, with how to get them |
 | `/factory:ux <initiative\|task>` | UX/UI (optional role): flows, screen states and wireframes on a design canvas; visual specs with `--ui` |
 | `/factory:arch <initiative\|task>` | Architect (optional role): components, contracts, data model, ADRs, with your approval |
 | `/factory:ops setup\|<task>\|deploy <env>` | DevOps (optional role): creates and runs pipelines, deploys (`auto` or with your approval per environment) |
 
-**Your team, your roles.** The `team` block of the config turns roles on and off: PO, UX/UI, Architect, tech lead,
+**Your team, your roles.** The `team` block of the config turns roles on and off: Discovery, PO, UX/UI, Architect, tech lead,
 developers, code review, QA, CR and DevOps. Without it the factory runs as it always did. The PO can be off (tasks go
 straight to `/factory:dev`), and the task always moves to the next role that is on (DEV → CR → QA → DevOps).
 
@@ -56,7 +57,7 @@ comments, messages) follows `language` in the config, for example `en` or `pt-BR
 ```
 commands/   orchestrators (what shows up in the menu)
 agents/     DEV, Architect and DevOps workers (factory:dev-*, factory:arch-architect, factory:ops-devops)
-workers/    PO/UX/QA/CR workers (read by path, not in the menu)
+workers/    Discovery/PO/UX/QA/CR workers (read by path, not in the menu)
 drivers/    trackers/{jira,clickup,gitlab,github,markdown} · scm/{gitlab,github} · e2e/{cypress,playwright}
             ci/{github-actions,gitlab-ci} · design/{claude-artifacts}
 CONTRACT.md config schema, abstract operations, required keys and models per role

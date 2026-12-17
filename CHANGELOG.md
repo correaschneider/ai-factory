@@ -26,6 +26,11 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
   implementa Stories `ops` e faz deploy. Deploy `auto` ou `gated` por ambiente, disparado por `qa_done`,
   `cr_approved` ou à mão. Nunca grava nem imprime segredo. **Eixo de driver de CI** (`drivers/ci/`):
   `github-actions` e `gitlab-ci`.
+- **Discovery** (`/factory:discover`, ligado por padrão): entrevista o usuário em rodadas curtas sobre a dor,
+  sucesso, escopo, restrições e integrações, esclarece pontos soltos e monta o checklist de chaves, tokens e contas
+  com como conseguir cada um (nunca pede segredo no chat). Modo projeto no `/factory:init` e modo iniciativa antes
+  da triagem do `/factory:po`; pulado quando a iniciativa já está clara. **Muda o comportamento padrão:** desligue
+  com `team.discovery.enabled: false`.
 - `/factory:init` pergunta o time e detecta ferramentas de DevOps e design system; `/factory:start` mostra o time.
 - Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
 - O demo liga UX/UI e Arquiteto no pipeline do PO.

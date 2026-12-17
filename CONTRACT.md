@@ -208,10 +208,13 @@ native statuses, use a discriminating **label/stage** declared in the config.
 ## Team (`team`, optional) — which roles the project has
 
 The `team` block declares which roles the factory may run in this project. It is **optional**: when it is absent,
-every key takes the default below, which is exactly the behavior of the factory before `team` existed.
+every key takes the default below, which is the behavior of the factory before `team` existed **plus the Discovery
+interview** (on by default; set `team.discovery.enabled: false` to turn it off).
 
 | Key | Values | Default | Role |
 |---|---|---|---|
+| `team.discovery.enabled` | bool | `true` | Discovery interview: in `/factory:init` (project mode) and before the PO triage (initiative mode) |
+| `team.discovery.skip_when_clear` | bool | `true` | initiative mode: skip the interview when the initiative already states pain, success and scope (named in the report) |
 | `team.po.enabled` | bool | `true` | PO factory (`/factory:po`). `false` → tasks are created by hand and go straight to `/factory:dev` |
 | `team.ux_ui.enabled` | bool | `false` | UX/UI role (flows, states, wireframes; UI: visual specs and design system) |
 | `team.ux_ui.from_depth` | `standard\|deep` | `standard` | lowest depth where UX/UI runs; **never** in `lean` (`lean` → STOP) |
@@ -381,7 +384,7 @@ of the model); any other value → **STOP** in STEP 0 saying which key.
 
 | Level | Roles (`<factory>.<role>`) | Default |
 |---|---|---|
-| 1 — judgment | `dev.tech_lead`, `dev.code_reviewer`, `cr.security`, `po.blueprint`, `po.brief`, `qa.planner`, `po.ux_ui`, `arch.architect` | `fable` |
+| 1 — judgment | (Discovery runs in the orchestrator: session model) · `dev.tech_lead`, `dev.code_reviewer`, `cr.security`, `po.blueprint`, `po.brief`, `qa.planner`, `po.ux_ui`, `arch.architect` | `fable` |
 | 2 — volume | `dev.developer`, `qa.backend`, `qa.frontend`, `po.researcher`, `po.codemap`, `cr.reviewer`, `ops.devops` | `opus` |
 | 3 — mechanical | `dev.self_test`, `dev.doc_sync`, `qa.runner`, `po.tasks` | `sonnet` |
 

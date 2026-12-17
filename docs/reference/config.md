@@ -157,12 +157,13 @@ models:                               # optional
 
 ## Team and DevOps
 
-Optional. Declares which roles the factory may run in the project. Absent → every role behaves as today
-(PO, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
+Optional. Declares which roles the factory may run in the project. Absent → every role behaves as before
+(Discovery, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
 [`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
 
 ```yaml
 team:
+  discovery:   { enabled: true }        # interview in init and before the PO triage
   po:          { enabled: true }        # false → tasks go straight to /factory:dev
   ux_ui:
     enabled: false

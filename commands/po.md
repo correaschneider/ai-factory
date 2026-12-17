@@ -36,6 +36,14 @@ pass it in the `model` parameter of **every** worker launch. Value outside `fabl
 
 ---
 
+## STEP 0.5 — Discovery (only when `on(discovery)`)
+`docs/initiatives/{name}/discovery.md` already exists → read it and go on. Otherwise, when `team.discovery.skip_when_clear`
+is true and the initiative text already states the pain, the success signal and the scope → skip and name it.
+Else run the interview yourself (it needs the human): read and follow `${CLAUDE_PLUGIN_ROOT}/workers/discovery.md`
+in **initiative** mode. **Gate:** `discovery.md` with pain, success, scope and access checklist. Missing access is
+**reported**, not blocking, unless the human says to wait. The triage and every worker prompt then carry
+` | Discovery: docs/initiatives/{name}/discovery.md`.
+
 ## STEP 1 — Triage (you do it, no sub-agent; cheap and fast)
 Goal: decide the **depth** and catch work that already exists. Spend minutes, not a research pass.
 

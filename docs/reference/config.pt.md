@@ -157,12 +157,13 @@ models:                               # opcional
 
 ## Time e DevOps
 
-Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → todo papel se comporta como hoje
-(PO, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
+Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → todo papel se comporta como antes
+(Discovery, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
 [`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
 
 ```yaml
 team:
+  discovery:   { enabled: true }        # entrevista no init e antes da triagem do PO
   po:          { enabled: true }        # false → as tasks vão direto para o /factory:dev
   ux_ui:
     enabled: false
