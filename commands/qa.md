@@ -132,6 +132,11 @@ PHASE 4 — Cleanup: tear down containers if applicable.
 
 ---
 
+## STEP 3b — DevOps trigger (only when `on(devops)` and the task moved to `ready_to_deploy`)
+For each `devops.environments.<env>` with `trigger: qa_done`: follow `${CLAUDE_PLUGIN_ROOT}/commands/ops.md` → DEPLOY
+for this task (`auto` → run; `gated` → ask the human first). `manual` environments → list
+`/factory:ops deploy <env> $ARGUMENTS` as the next step.
+
 ## STEP 4 — Final Report
 
 ```markdown

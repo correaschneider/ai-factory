@@ -90,6 +90,8 @@ With the verdict + reason:
      `qa_gate`, `ready_to_deploy` or `done`) (+ `tracker.label(approved)` if configured). **Advances.**
    - **Rejected** → `tracker.transition($ARGUMENTS → review_returned)`. **Returns.**
 4. Tell the user the final status and the links of the posted comments.
+5. **DevOps trigger:** approved, `HANDOFF.status == ready_to_deploy` → for each `devops.environments.<env>` with
+   `trigger: cr_approved`, follow `${CLAUDE_PLUGIN_ROOT}/commands/ops.md` → DEPLOY (`gated` → ask first).
 
 ### Final report
 ```markdown
