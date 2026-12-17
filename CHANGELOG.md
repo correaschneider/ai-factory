@@ -3,6 +3,17 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## Não lançado (1.7)
+- **`CONTRACT.md`: time configurável.** Bloco opcional `team` no `factory.config.md` diz quais papéis rodam no
+  projeto (PO, UX/UI, arquiteto, tech lead, devs, code review, QA, CR, DevOps); ausente = comportamento atual.
+  Papel desligado é pulado e nomeado; comando avulso de papel desligado para.
+- Handoffs dinâmicos (DEV → CR → QA → DevOps → `done`, pulando quem está desligado) e status lógicos
+  `ready_to_deploy` e `deployed` (só com DevOps ligado).
+- Bloco `devops` (driver de CI, pipelines, ambientes com deploy `auto` ou `gated`, provedor de segredos) e dois
+  eixos de driver novos: `ci` (pipelines e deploy) e `design` (wireframes e telas; padrão `claude-artifacts`).
+- Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
+- Só contrato e documentação por enquanto: as fábricas passam a ler `team` no próximo passo.
+
 ## 1.6.3 — 2026-11-24
 - Ajustes pedidos pela revisão automática do diretório (que recusou a 1.6.2 pelos avisos): a instalação no README e
   no "Primeiros passos" aponta para o guia do Claude Code em vez de mostrar os comandos; o README descreve a

@@ -48,6 +48,8 @@ names, `STATUS:` values and config keys.
   `in_review` (CR in progress), `review_approved` (approved → **advances**), `review_returned` (rejected → **returns**)
   → `config.tracker.status.<logical>`. `review_gate` and `in_review` MUST be distinct selectors (same rule as
   `qa_gate`×`in_qa`). Only required for the CR factory.
+- **Logical statuses of DevOps:** `ready_to_deploy`, `deployed` → only required when `team.devops.enabled: true`
+  (see "Handoffs").
 - **Logical labels:** `approved`, `auto`, `generated`, `needs_human`, `upstream_bug` → `config.tracker.labels.<logical>`
 - **Issue types:** `bug` | `story`
 
@@ -203,6 +205,142 @@ native statuses, use a discriminating **label/stage** declared in the config.
 
 ---
 
+## Team (`team`, optional) — which roles the project has
+
+The `team` block declares which roles the factory may run in this project. It is **optional**: when it is absent,
+every key takes the default below, which is exactly the behavior of the factory before `team` existed.
+
+> **Rollout:** the factories read `team` from v1.7. The UX/UI, Architect and DevOps roles, and the `ci` and
+> `design` driver axes below, ship in later versions; until a role ships, `enabled: true` on it → **STOP**
+> ("role not available in this plugin version").
+
+| Key | Values | Default | Role |
+|---|---|---|---|
+| `team.po.enabled` | bool | `true` | PO factory (`/factory:po`). `false` → tasks are created by hand and go straight to `/factory:dev` |
+| `team.ux_ui.enabled` | bool | `false` | UX/UI role (flows, states, wireframes; UI: visual specs and design system) |
+| `team.ux_ui.from_depth` | `standard\|deep` | `standard` | lowest depth where UX/UI runs; **never** in `lean` (`lean` → STOP) |
+| `team.ux_ui.ui` | bool | `true` | also run the UI stage (visual) after UX when the task has visual impact |
+| `team.ux_ui.design.driver` | design driver name | `claude-artifacts` | adapter for wireframes and screens (see "Design axis") |
+| `team.ux_ui.design_system` | path | — | where UI reads and writes tokens and components (required only when `ui: true`) |
+| `team.architect.enabled` | bool | `false` | Architect role (components, contracts, data model, NFRs, ADRs) |
+| `team.architect.from_depth` | `lean\|standard\|deep` | `standard` | lowest depth where the Architect runs on its own; the triage may still call it below that |
+| `team.architect.adr_dir` | path | `docs/adr` | where ADRs are written |
+| `team.architect.approval` | `human\|auto` | `human` | `human` → the factory stops for a human OK on the design before the blueprint |
+| `team.tech_lead.enabled` | bool | `true` | DEV tech lead. `false` → every depth plans like `lean` (task body as the plan) |
+| `team.devs.backend` · `team.devs.frontend` | bool | `true` · `true` | which developer scopes exist; a task whose scope is off → STOP |
+| `team.code_review.enabled` | bool | `true` | DEV code review step (`dev-code-reviewer`) |
+| `team.qa.enabled` | bool | `true` | QA factory (`/factory:qa`) |
+| `team.cr.enabled` | bool | `true` | CR factory (`/factory:cr`) |
+| `team.devops.enabled` | bool | `false` | DevOps role (pipelines, environments, IaC, run and deploy); requires the `devops` block |
+
+The developer role cannot be turned off. `team.devs` is the scope list; `dev.developer_split` keeps deciding
+whether two scopes run as two parallel instances.
+
+### Rules for a role that is off
+1. **Check before calling.** Every point that would trigger a role (a step of a pipeline, an escalation, a
+   standalone command) reads `team.<role>.enabled` first. Never assume a role is on.
+2. **Step inside a pipeline → skipped and named.** The step does not run and the final report lists it under
+   "Skipped" with the reason `role off in team`, like steps skipped by depth. Never silently.
+3. **Standalone command of a role that is off → STOP** in STEP 0, saying which key turns it on
+   (e.g. `/factory:po` with `team.po.enabled: false`).
+4. **Invalid value** (not a bool, unknown depth, unknown driver) → **STOP** in STEP 0 saying which key.
+5. A role that is on but whose required keys are missing → **STOP** like any other required key.
+
+### Wireframes — who draws them
+| | lean | standard | deep |
+|---|---|---|---|
+| UX/UI off | nobody | PO (blueprint, "Wireframes" section, low-fi) | PO (same, per screen) |
+| UX/UI on | nobody | UX/UI (`ux.md` + boards) | UX/UI (`ux.md` + `ui.md` + boards) |
+
+Both draw through the design driver in `team.ux_ui.design.driver` (default `claude-artifacts`, even when
+UX/UI is off). With UX/UI on, the DEV factory calls UX/UI itself when a task has a new screen and no wireframe.
+
+### Architect — infra impact
+The Architect never creates tasks. It lists infra impact in a section of `architecture.md`; the PO (`po-tasks`)
+decides which become Stories and labels them `ops`.
+
+---
+
+## Handoffs (who receives the task next)
+
+The next status depends on which roles are on. The factory that finishes picks the **first role that is on**,
+in this order:
+
+| Finished | Next, in order | Logical status set |
+|---|---|---|
+| DEV | CR → QA → (none) | `review_gate` → `qa_gate` → `done` |
+| CR approved | QA → DevOps → (none) | `qa_gate` → `ready_to_deploy` → `done` |
+| QA done | DevOps → (none) | `ready_to_deploy` → `done` |
+| DevOps deployed | — | `deployed` (only when `devops.environments.<env>.final: true`, otherwise stays `ready_to_deploy`) |
+
+> **`team` absent → today's statuses, unchanged:** DEV → `qa_gate`, CR → `review_approved`/`review_returned`,
+> QA → `done`. With `team` present, CR approved moves to the status in the table instead of `review_approved`;
+> CR rejected still moves to `review_returned`.
+
+**New logical statuses** (required only when `team.devops.enabled: true`): `ready_to_deploy` (QA/CR done,
+waiting for DevOps) and `deployed`. Same distinct-selector rule as the gates: `ready_to_deploy` ≠ `deployed`.
+
+---
+
+## DevOps (`devops`, required when `team.devops.enabled: true`)
+
+```yaml
+devops:
+  ci:
+    driver: github-actions          # → drivers/ci/<name>.md (github-actions | gitlab-ci | …)
+    pipeline_dir: .github/workflows
+  iac: none                         # terraform | pulumi | none
+  container: docker                 # docker | none
+  registry: ghcr.io/org/app         # optional
+  environments:                     # map; at least one
+    staging:
+      deploy: auto                  # auto | gated (gated = stop for a human OK before running)
+      trigger: qa_done              # qa_done | cr_approved | manual
+    production:
+      deploy: gated
+      trigger: manual
+      final: true                   # deploying here moves the task to `deployed`
+  secrets:
+    provider: github-secrets        # reference only; the factory NEVER writes or prints a secret value
+  observability: { logs: none, metrics: none }
+```
+
+Required: `devops.ci.driver`, `devops.ci.pipeline_dir`, `devops.environments` (each with `deploy` and
+`trigger`). `deploy` outside `auto|gated` or `trigger` outside `qa_done|cr_approved|manual` → **STOP**.
+Approval is per project and per environment; `/factory:init` suggests `gated` for production, and the project may
+change it.
+
+---
+
+## CI axis (pipelines and deploy) — DevOps
+
+Same golden rule: new CI/CD tool = **new `drivers/ci/<name>.md`** + `devops.ci.driver: <name>`. No command changes.
+Driver file missing → **STOP** ("create `drivers/ci/<name>.md`").
+
+| # | Operation | Input | Output / Effect |
+|---|-----------|-------|-----------------|
+| C1 | `scaffold_pipeline(kind, spec)` | `build\|test\|deploy`, spec from `config.stack` + `devops` | writes the pipeline file(s) under `devops.ci.pipeline_dir` (code, reviewed like any change) |
+| C2 | `run_pipeline(ref, env?)` | git ref, environment | triggers a run → `run_id` |
+| C3 | `pipeline_status(run_id)` | run id | `{state: queued\|running\|passed\|failed, url, failed_jobs[]}` |
+| C4 | `deploy(env, ref)` | environment, git ref | runs the deploy of `ref` to `env` (respects `deploy: gated`) → `run_id` |
+
+---
+
+## Design axis (wireframes and screens) — UX/UI and PO
+
+Same golden rule: new design tool = **new `drivers/design/<name>.md`** + `team.ux_ui.design.driver: <name>`.
+The first and default driver is `claude-artifacts`: claude.ai Artifacts, design canvas type (boards side by side).
+Driver file missing → **STOP** ("create `drivers/design/<name>.md`").
+
+| # | Operation | Input | Output / Effect |
+|---|-----------|-------|-----------------|
+| D1 | `create_board(initiative, title)` | initiative name, title | creates the board/canvas for the initiative → `board_ref` (URL or path) |
+| D2 | `add_frame(board_ref, screen, spec)` | board, screen name, low-fi or visual spec | adds or updates one screen on the board → `frame_ref` |
+| D3 | `link_board(board_ref)` | board | the link written into `ux.md`/`blueprint.md` and the Stories |
+
+---
+
+
 ## Required keys of `factory.config.md` (validate in step 0; missing/`TBD` → STOP)
 `project`, `company`, `tracker.driver`, `tracker.status.{qa_gate,in_qa,done}` (distinct!),
 `tracker.labels.approved`, `issue.id_regex`, `git.base_branch`,
@@ -234,8 +372,8 @@ of the model); any other value → **STOP** in STEP 0 saying which key.
 
 | Level | Roles (`<factory>.<role>`) | Default |
 |---|---|---|
-| 1 — judgment | `dev.tech_lead`, `dev.code_reviewer`, `cr.security`, `po.blueprint`, `po.brief`, `qa.planner` | `fable` |
-| 2 — volume | `dev.developer`, `qa.backend`, `qa.frontend`, `po.researcher`, `po.codemap`, `cr.reviewer` | `opus` |
+| 1 — judgment | `dev.tech_lead`, `dev.code_reviewer`, `cr.security`, `po.blueprint`, `po.brief`, `qa.planner`, `po.ux_ui`, `arch.architect` | `fable` |
+| 2 — volume | `dev.developer`, `qa.backend`, `qa.frontend`, `po.researcher`, `po.codemap`, `cr.reviewer`, `ops.devops` | `opus` |
 | 3 — mechanical | `dev.self_test`, `dev.doc_sync`, `qa.runner`, `po.tasks` | `sonnet` |
 
 ```yaml
