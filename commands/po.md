@@ -17,6 +17,8 @@ artifact in `docs/initiatives/<x>/`.
 
 ## STEP 0 — Load and validate config (MANDATORY)
 1. Read `docs/factory.config.md`. Missing → **STOP** ("Run `/factory:init`").
+   **Team:** resolve `TEAM` (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team resolution"). `on(po)` false → **STOP**
+   ("the PO role is off in `team.po.enabled`; create the task in the tracker and run `/factory:dev`").
 2. Validate the **PO factory keys** (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md`): `product.{domain,personas}`, `docs_map.codebase`,
    `stack.{backend,frontend}`, and the tracker authoring keys (markdown→`tracker.{board_path,epic_folder,story_folder}`+`issue.id_format`; gitlab→`tracker.project_path`; github→`tracker.repo`). Missing/`TBD` → **STOP** saying which one.
 3. Load the bindings (never a hardcoded value). Load `${CLAUDE_PLUGIN_ROOT}/drivers/trackers/{config.tracker.driver}.md`.

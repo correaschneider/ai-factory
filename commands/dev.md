@@ -20,13 +20,17 @@ If empty, ask which task to process (format in `config.issue.id_regex`).
 ## STEP 0 — Preparation
 1. **Config:** read `docs/factory.config.md`; validate the **DEV factory keys** (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md`).
    Missing/`TBD` → **STOP**. Load `${CLAUDE_PLUGIN_ROOT}/drivers/trackers/{config.tracker.driver}.md`.
+   **Team:** resolve `TEAM` (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team resolution"). Keep
+   `TL = on(tech_lead)`, `CRV = on(code_review)` and `HANDOFF = next_after(dev)` (status + factory). A role that is
+   off is **skipped and named** in the final report.
 2. **Task + gate:** `task = tracker.fetch($ARGUMENTS)`. Status must be `backlog` or `in_progress`
    (otherwise → **STOP**/WARN: it may be rework or a return from QA). `name = task.parent_id ? kebab(parent) : $ARGUMENTS`;
    `DIR = docs/initiatives/{name}/`; `mkdir -p {DIR}`.
 3. **Branch:** `BRANCH = task.branch` (driver-resolved; e.g. ClickUp = `CU-{clickup_id}`, shared between Stories
    of the same epic; PHCS = `{branch_prefix}{slug}`). Do **not** assume `{prefix}{id}`.
 4. **Affected repos:** detect backend/frontend from the task body (paths/keywords from the conventions in
-   `config.stack` + `config.workspace.repos`). None detected → **ASK** the human.
+   `config.stack` + `config.workspace.repos`). None detected → **ASK** the human. An affected scope that is off in
+   `team.devs` → **STOP** ("the task needs {scope}, which is off in `team.devs`").
 5. **Bring up the stack** if `config.docker.ensure_up: true` (`docker compose -f {config.docker.compose} up -d` + health in `config.env`).
 6. **Stash WIP** in each affected repo (`git stash push -u -m "auto-stash {id}"`) — preserves it, does not discard it.
 7. **Transition:** `tracker.transition($ARGUMENTS → in_progress)`.
@@ -61,6 +65,9 @@ Base order: **tech-lead → developer(s) → [doc-sync] → code-review → self
 **doc-sync** comes in at the point defined by `config.dev.doc_sync_order` (`before_review` or `after_self_test`).
 
 ### What runs at each depth
+The table assumes every role is on. **`TL` false** → the Tech Lead column reads "skipped" at every depth and the
+plan is built as in **lean** (task body + `brief.md`/`blueprint.md` when they exist). **`CRV` false** → Code Review
+never runs, not even on a sensitive lean diff (write `code review off in team` in the final report).
 | Step | lean | standard | deep |
 |---|---|---|---|
 | 1 Tech Lead | **skipped** — the plan is the task body (+ `{DIR}/brief.md` if it exists) | yes, `mode: short` | yes, full |
@@ -130,18 +137,19 @@ According to `config.dev.commit`:
   (and bump the submodule pointer if the project uses one).
 - **Push** according to `config.dev.commit.push`: `manual` → does **not** push (separate `/push` skill, after QA);
   `mr` → opens a Merge Request.
-- **Transition:** `tracker.transition($ARGUMENTS → qa_gate)` (handoff to the QA factory).
+- **Transition:** `tracker.transition($ARGUMENTS → HANDOFF.status)` — `review_gate` (CR on), else `qa_gate` (QA on),
+  else `done`; with `config.team` absent it is `qa_gate`, as before.
 - Restore the stashed WIP if desired (`git stash list | grep {id}`).
 
 ### Final report
 ```markdown
 ## DEV Pipeline — $ARGUMENTS — {date} — {config.project}
-Type: {task.type} | Depth: {DEPTH} | Branch: {BRANCH} | Repos: backend/frontend | Status: backlog → in_progress → qa_gate
+Type: {task.type} | Depth: {DEPTH} | Branch: {BRANCH} | Repos: backend/frontend | Status: backlog → in_progress → {HANDOFF.status}
 | Step | Status | Detail |
 | 0 Prep · 1 Tech Lead · 2 Developer · Doc-Sync · 3 Review · 4 Self-Test · 5 Commit/Handoff |
-Skipped by depth: {steps not run and why} · Escalations: {asked / decided}
+Skipped by depth: {steps not run and why} · Skipped by team: {roles off} · Escalations: {asked / decided}
 Pending 🟡 caveats: {from APPROVED_WITH_NOTES}
-Next: task in `qa_gate` → run the QA factory (`/factory:qa $ARGUMENTS`).
+Next: task in `{HANDOFF.status}` → `/factory:cr $ARGUMENTS` (review_gate) · `/factory:qa $ARGUMENTS` (qa_gate) · nothing (done).
 ```
 
 ## RULES
@@ -153,5 +161,6 @@ Next: task in `qa_gate` → run the QA factory (`/factory:qa $ARGUMENTS`).
 - The developer **NEVER** edits `docs/` (doc-sync does). The code-reviewer may request a doc-sync re-run.
 - **NEVER** commit/branch on `config.git.protected`. **NEVER** `push --force` (`/push` uses `--force-with-lease`).
 - The dev branch comes from `config.git.dev_base`; it may be **shared** (several commits accumulate) — see `issue.branch_field`.
-- Push is not automatic when `commit.push == manual`. Moving `qa_gate → in_qa → done` is the QA factory's job.
+- Push is not automatic when `commit.push == manual`. Moving the task after the handoff is the next factory's job.
+- **Check `team` before calling a role**; a role that is off is never called, only named as skipped.
 - When in any doubt, **ask the human**.

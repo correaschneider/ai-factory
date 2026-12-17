@@ -23,6 +23,8 @@ If no argument was passed, ask which task to test (format in `config.issue.id_re
    - If it does not exist: **STOP** — "Run `/factory:init` to create this project's config."
 2. **Validate the mandatory keys** (list in `${CLAUDE_PLUGIN_ROOT}/CONTRACT.md`). If any of them is missing
    **or** has the value `TBD`: **STOP** and say exactly which key to fill in.
+   **Team:** resolve `TEAM` (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team resolution"). `on(qa)` false → **STOP**
+   ("the QA role is off in `team.qa.enabled`"). Keep `HANDOFF = next_after(qa)` (`ready_to_deploy` when DevOps is on, else `done`).
 3. Confirm that `config.tracker.status.qa_gate` ≠ `config.tracker.status.in_qa` (distinct selectors).
    If they are equal: **STOP** — "qa_gate and in_qa need distinct selectors (see CONTRACT)."
 4. Load the bindings. From here on **never** use a hardcoded value — always `config.<key>`.
@@ -121,7 +123,7 @@ PHASE 2 — Execute:
 
 PHASE 3 — Report:
 9. Report (table per scenario + metrics)
-10. ALL PASSED → tracker.comment(report) + tracker.transition(→ done) + tracker.label(approved)
+10. ALL PASSED → tracker.comment(report) + tracker.transition(→ {HANDOFF.status}) + tracker.label(approved)
 11. FAILED → for each failure: tracker.create_child_bug(task=$ARGUMENTS, title, body) + consolidated comment
 12. Save to docs/initiatives/{name}/qa-report-$ARGUMENTS.md
 
@@ -143,7 +145,7 @@ PHASE 4 — Cleanup: tear down containers if applicable.
 | Runner | ✅/❌ | Z passed, W failed |
 
 Result: ✅ DONE / ❌ W BUGS
-- DONE → task in `done`, videos in the evidence, approved for merge
+- DONE → task in `{HANDOFF.status}` (`ready_to_deploy` → next: `/factory:ops deploy <env> $ARGUMENTS`), videos in the evidence, approved for merge
 - BUGS → W bugs created (linked to $ARGUMENTS), task stays in `in_qa`
 ```
 

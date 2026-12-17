@@ -21,6 +21,9 @@ If empty, ask which task to review (format in `config.issue.id_regex`).
 1. **Config:** read `docs/factory.config.md`; validate the **CR factory keys** (see `${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Required
    keys of the CR factory"). Missing/`TBD` → **STOP**. Load `${CLAUDE_PLUGIN_ROOT}/drivers/trackers/{config.tracker.driver}.md` **and**
    `${CLAUDE_PLUGIN_ROOT}/drivers/scm/{config.scm.driver}.md`.
+   **Team:** resolve `TEAM` (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team resolution"). `on(cr)` false → **STOP**
+   ("the CR role is off in `team.cr.enabled`"). Keep `HANDOFF = next_after(cr)` (with `config.team` absent:
+   `review_approved`).
 2. **Task + gate:** `task = tracker.fetch($ARGUMENTS)`. **Keep `previous_status = task.logical_status`** (for rollback).
    Status must be `review_gate` (otherwise → **WARN** and ask whether to proceed anyway; it may be rework).
 3. **Output language:** write every artifact, tracker comment, MR/PR comment and message to the user in
@@ -83,7 +86,8 @@ With the verdict + reason:
 1. **On each MR** (`scm.mr_comment`, S4): post the CR (verdict + included findings + the human's reason).
 2. **On the task** (`tracker.comment`): post the consolidated summary (MRs reviewed/skipped + verdict + reason + actions).
 3. **Transition:**
-   - **Approved** → `tracker.transition($ARGUMENTS → review_approved)` (+ `tracker.label(approved)` if configured). **Advances.**
+   - **Approved** → `tracker.transition($ARGUMENTS → {HANDOFF.status})` (`review_approved` without `team`; with `team`:
+     `qa_gate`, `ready_to_deploy` or `done`) (+ `tracker.label(approved)` if configured). **Advances.**
    - **Rejected** → `tracker.transition($ARGUMENTS → review_returned)`. **Returns.**
 4. Tell the user the final status and the links of the posted comments.
 
@@ -91,7 +95,7 @@ With the verdict + reason:
 ```markdown
 ## Factory CR — $ARGUMENTS — {date} — {config.project}
 MRs: {reviewed} reviewed, {skipped} skipped | Verdict: {APPROVED|REJECTED} — "{reason}"
-Status: {previous_status} → in_review → {review_approved|review_returned}
+Status: {previous_status} → in_review → {HANDOFF.status|review_returned}
 Comments: {MR links} + {task link}
 ```
 

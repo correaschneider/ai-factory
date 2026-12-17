@@ -131,7 +131,7 @@ tasks: markdown→`tracker.{board_path,epic_folder,story_folder}` + `issue.id_fo
 `dev.sensitive_paths` (list of globs that always trigger the code review in lean). Invalid value → **STOP**.
 
 ## Required keys of the DEV factory (validate in STEP 0 of `/factory:dev`)
-`tracker.status.{backlog,in_progress,qa_gate}` (distinct!); `git.{dev_base,protected,branch_prefix,commit_format,remote}`;
+`tracker.status.{backlog,in_progress}` + the status that `next_after(dev)` resolves to (`review_gate`, `qa_gate` or `done`) (distinct!); `git.{dev_base,protected,branch_prefix,commit_format,remote}`;
 `workspace.{root,repos}`; `stack.{backend,frontend}.build`; `docs_map.codebase`;
 `dev.{developer_split,doc_sync_order,retries,commit.{by,push}}`. Optional: `dev.self_test.pre_migrate_stash`,
 `stack.frontend.lint`, `tests.seeder`.
@@ -235,6 +235,14 @@ every key takes the default below, which is exactly the behavior of the factory 
 
 The developer role cannot be turned off. `team.devs` is the scope list; `dev.developer_split` keeps deciding
 whether two scopes run as two parallel instances.
+
+### Team resolution (STEP 0 of every factory)
+1. `TEAM` = `config.team` merged over the defaults above (absent block or absent key → default).
+2. `on(<role>)` = `TEAM.<role>.enabled` (for `devs`: `TEAM.devs.backend or TEAM.devs.frontend`).
+3. `next_after(<factory>)` = the first role that is on in the "Handoffs" table, and the logical status it maps to.
+   With `config.team` **absent**, `next_after` returns today's status (DEV → `qa_gate`, CR approved →
+   `review_approved`, QA → `done`).
+4. Each factory states, in its STEP 0, which `on(...)` checks it makes and which `next_after(...)` it uses.
 
 ### Rules for a role that is off
 1. **Check before calling.** Every point that would trigger a role (a step of a pipeline, an escalation, a
@@ -349,6 +357,11 @@ Driver file missing → **STOP** ("create `drivers/design/<name>.md`").
 `env.{app_url,api_url}`, `docker.run`, `docker.ensure_up`, `evidence.{mode_var,slowmo_var,slowmo,resolution}`,
 `evidence.artifacts.{videos,screenshots,backend_result,frontend_result}`.
 (Drivers require extra keys of their own: jira→`cloud_id,project_key`; markdown→`tracker.board_path`; github→`tracker.repo`.)
+
+> **Keys of a role that is off are not required.** With `on(qa)` false, the QA-only keys (`tracker.status.{qa_gate,in_qa}`,
+> `tracker.labels.approved`, `tests.*`, `stack.backend.test`, `stack.frontend.e2e`, `env.*`, `docker.run`, `docker.ensure_up`,
+> `evidence.*`) are skipped; with `on(cr)` false, the CR keys are skipped; with `devs.frontend` false,
+> `workspace.repos.frontend` and `stack.frontend` are skipped (same for backend).
 
 **Optional runner keys:** `docker.run_frontend` (present → back/front are separate commands run
 in parallel; absent → `docker.run` is the full pipeline); `tests.smoke_script` (absent → smoke via login +
