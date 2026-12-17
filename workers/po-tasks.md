@@ -26,6 +26,10 @@ Source by `Depth` (from the prompt; absent → `deep`):
 
 **Labels on everything created:** `generated` + `depth:{Depth}` (the DEV factory reads the depth from it).
 
+**Infra impact:** when `docs/initiatives/{name}/architecture.md` has a non-empty "Infra impact" section, propose one
+Story per line (label `config.tracker.labels.ops`, absent → `ops`) and **list them in `tasks-report.md` as proposed**;
+create them only after the orchestrator confirms with the human (the PO decides; the Architect never creates tasks).
+
 **Wireframes:** when the blueprint or `ux.md` has a board link, every Story that touches a screen carries
 `Wireframes: <link>` (frame names included) in its body — the DEV factory uses it to know a wireframe exists.
 

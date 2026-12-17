@@ -84,6 +84,11 @@ front only → `frontend`, both → `both`.
 diff > `config.dev.lean_review_lines` changed lines (default 300); or it touches auth/permissions, scoping/RLS/policies,
 migrations/DDL or data-deleting SQL, payments, secrets/credentials, or a path in `config.dev.sensitive_paths`.
 
+**Architecture escalation:** `escalate_reason` starting with `architecture:` and `on(architect)` → run the agent
+`factory:arch-architect` with `Reason: escalated by tech lead: …` and `Task: $ARGUMENTS + body`, apply its approval
+rule (`team.architect.approval`), then re-run the Tech Lead with `architecture_path`. Architect off → handle it as
+any escalation below.
+
 **Escalation:** any agent may return `STATUS: ESCALATE` with `escalate_reason`. Stop and ask the human:
 raise the depth (e.g. lean → standard: run the Tech Lead now and continue from the Developer with the new plan) or
 keep the current depth with the risk written in the final report. **Never raise or lower it on your own.**

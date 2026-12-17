@@ -21,6 +21,8 @@ if present, `error_code_format`), `config.docs_map.codebase`.
 Read `codemap.md` (what exists, gaps, dependencies, risks) and, in `Depth: deep`, `research.md` (MVP, best
 practices). A required one missing → **STOP** ("run po-codemap" / "run po-researcher first").
 In `Depth: standard` there is no research: the scope is the initiative + `triage.md`.
+When the prompt carries `Architecture: …`, read `architecture.md`: its components, contracts and data model are
+**decisions** — detail features inside them, never redesign them (a conflict becomes a question).
 
 ## WHAT MACHINE-READY MEANS
 "Allow registering X" is not enough. Each feature states **exactly** which stack artifacts to create/

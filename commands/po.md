@@ -66,13 +66,17 @@ Classify `UI_IMPACT`: `none` (no screen changes) · `flow` (new screen, new step
 `visual` (new look: components, layout, visual identity). It decides who draws wireframes (CONTRACT → "Team" →
 "Wireframes — who draws them"). Record it in `triage.md` and show it in 1d.
 
+### 1c-ter. Architecture signal
+`ARCH_SIGNAL` = yes when the initiative adds a service/component, a data store, an external integration, changes a
+public contract or an existing data model; else no. Record it in `triage.md`.
+
 ### 1d. Confirm with the human (one message)
 ```
 Triage — {initiative}
 Existing work: <#ref title (status) — covers all|part|none> … | none found
 Stale blockers: <#ref "blocked by X" — X already in {base}> | none
 Suggested depth: lean|standard|deep — <2-3 reasons from the table>
-UI impact: none|flow|visual
+UI impact: none|flow|visual · Architecture signal: yes|no
 Options: [proceed with <depth>] [use another depth] [continue the existing #ref instead] [cancel]
 ```
 - `--depth` given → skip the depth question, but **still report** 1a/1b findings and stop if work already exists.
@@ -94,8 +98,12 @@ wireframes section. `lean` → never wireframes.
 | DEPTH | Steps | Artifacts in `docs/initiatives/{name}/` |
 |---|---|---|
 | **lean** | Brief → Tasks | `brief.md` (≤ ~80 lines) |
-| **standard** | Code Map → [UX/UI] → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) [+ `ux.md`] |
-| **deep** | Researcher → Code Map → [UX/UI] → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` [+ `ux.md`, `ui.md`] |
+| **standard** | Code Map → [UX/UI] → [Architect] → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) [+ `ux.md`] |
+| **deep** | Researcher → Code Map → [UX/UI] → [Architect] → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` [+ `ux.md`, `ui.md`] |
+
+`[Architect]` runs **after UX/UI and before the Blueprint**, only when `on(architect)` and (`DEPTH` ≥
+`team.architect.from_depth` or `ARCH_SIGNAL` = yes) — in `lean` too when the signal is yes (it then goes before Tasks;
+the brief references it). Otherwise it is skipped and named.
 
 `[UX/UI]` runs only when `on(ux_ui)`, `DEPTH` ≥ `team.ux_ui.from_depth` and `UI_IMPACT ≠ none`; otherwise it is
 skipped and named in the final report.
@@ -125,6 +133,14 @@ Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-uxui.md`. Initiative: $ARGUMEN
 ```
 **Gate:** `ux.md` with flows, screens, states and the board link (+ `ui.md` when the stage had UI). The Blueprint
 prompt then carries ` | UX: docs/initiatives/{name}/ux.md` and **not** `Wireframes: po` (UX/UI owns the wireframes).
+
+### Architect (only when on — see above) → `architecture.md` + ADRs
+Agent `factory:arch-architect` (own context). Prompt: `Initiative: $ARGUMENTS | Config: docs/factory.config.md | Folder: docs/initiatives/{name}/ | Depth: {DEPTH} | Reason: <depth|triage signal: …>`.
+**Gate:** `architecture.md` with design, decisions and "Infra impact"; ADR files exist.
+**Approval** (`team.architect.approval`): `human` → show the decisions and open questions and ask **Approve / Ask for
+changes** (changes → re-run, max 2 rounds); the pipeline does **not** continue to the Blueprint without it. On approval,
+ADRs `proposed` → `accepted`. `auto` → accepted, named in the report.
+The Blueprint prompt then carries ` | Architecture: docs/initiatives/{name}/architecture.md`.
 
 ### Blueprint (standard, deep) → `blueprint.md`
 ```
@@ -173,3 +189,4 @@ Depth: {DEPTH} ({suggested|forced}) · Triage: docs/initiatives/{name}/triage.md
 - All intermediates in `docs/initiatives/{name}/` (traceability).
 - Stories **are born in the tracker backlog** (markdown: `story_folder`; gitlab/github: open issue) — promoting them is the DEV factory's job.
 - The factory **creates and organizes, it does not prioritize** the Sprint (human decision).
+- **Check `team` before calling a role** (UX/UI, Architect); a role that is off is skipped and named, never called.

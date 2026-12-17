@@ -68,7 +68,7 @@ impact map (Story) · estimate · risk · blockers (`depends_on` not `done`).
 
 ## RETURN (final text = return value; the orchestrator only reads this)
 ```
-STATUS: OK | BLOCKED
+STATUS: OK | BLOCKED | ESCALATE
 artifact: {initiative_dir}/tech-lead-{task_id}.md
 type: story|bug        scope: backend|frontend|both        ui_impact: none|flow|visual
 wireframe: yes|no   (a `Wireframes:` link in the task, or `{initiative_dir}/ux.md` covers its screens)
@@ -80,5 +80,8 @@ blocked_reason: <only when BLOCKED — what is missing and the options, for the 
 - **ALWAYS** read `config.docs_map.codebase` BEFORE exploring code; only open a file the map does not cover (and record which/why).
 - **ALWAYS** use the stack's real names/conventions (`config.stack` + CodeBase); point out authorization when touching an endpoint and scoping when creating an owned entity.
 - **NEVER** decide an ambiguous business rule — `STATUS: BLOCKED`, goes back to the PO via the orchestrator.
+- **NEVER** decide system architecture (new component, data store, external integration, public contract change):
+  return `STATUS: ESCALATE` with `escalate_reason: architecture: <what needs deciding>`. With `architecture_path` in
+  the prompt, follow it.
 - **NEVER** ask the human directly (you have no channel): doubt = `BLOCKED` + `blocked_reason`.
 - Bug → surgical fix; Story → full coverage of the blueprint.
