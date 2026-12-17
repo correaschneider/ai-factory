@@ -26,13 +26,20 @@ Depois de mostrar o que criou, a demo pergunta se pode rodar a [fábrica PO](po.
 factory-demo/
 ├── docs/initiatives/compartilhar-uma-nota-com-outros-usuarios/
 │   ├── research.md        # concorrentes, boas práticas, MVP
+│   ├── triage.md          # profundidade, impacto de UI, sinal de arquitetura
 │   ├── codemap.md         # o que já existe no Notely e o que falta
+│   ├── ux.md              # fluxos, estados de tela, link do board de wireframes
+│   ├── architecture.md    # desenho e decisões (você aprova)
 │   ├── blueprint.md       # especificação de cada funcionalidade
 │   └── tasks-report.md    # Epic e Stories criadas
 └── tasks/
     ├── epics/EPIC-....md
     └── backlog/NOTE-001-....md, NOTE-002-....md, ...
 ```
+
+O config da demo liga **UX/UI** e **Arquiteto**, para você ver os papéis opcionais: os wireframes vão para um canvas de
+design privado do claude.ai quando esse conector está disponível (senão, para `wireframes.md`), os ADRs vão para
+`docs/adr/`, e a execução para uma vez esperando seu OK na arquitetura.
 
 A pesquisa de mercado usa busca na web; o resto acontece só nos arquivos da pasta da demo.
 

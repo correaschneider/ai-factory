@@ -1,6 +1,6 @@
 # Concepts
 
-The factory is small on purpose: five commands, a few agents and a contract. What makes it serve
+The factory is small on purpose: a handful of commands, a few agents and a contract. What makes it serve
 different projects are four ideas.
 
 ## 1. One config per project
@@ -66,11 +66,12 @@ your tracker understands:
 |---|---|---|
 | `backlog` | the story exists, nobody has started | PO creates here · DEV reads |
 | `in_progress` | development in progress | DEV |
-| `qa_gate` | ready for QA (DEV → QA handoff) | DEV moves · QA reads |
+| `qa_gate` | ready for QA (handoff to QA) | DEV or CR moves · QA reads |
 | `in_qa` | QA in progress | QA |
 | `done` | approved in QA | QA |
 | `review_gate` · `in_review` | ready for CR · CR in progress | CR |
 | `review_approved` · `review_returned` | CR approved (moves forward) · CR rejected (goes back) | CR |
+| `ready_to_deploy` · `deployed` | waiting for DevOps · deployed to the final environment (only with DevOps on) | QA or CR move · DevOps |
 
 The value of each one depends on the driver: in Jira and ClickUp it is the status name (`"Em QA"`); in GitLab and GitHub it is
 a state plus a label (`{state: opened, label: ready-for-qa}`); in Markdown it is a folder plus a label.
@@ -108,11 +109,14 @@ Each initiative gets a `docs/initiatives/<name>/` folder with everything the fac
 
 ```text
 docs/initiatives/login-with-google/
+├── discovery.md             # Discovery: pain, success, scope, access checklist
 ├── triage.md                # PO: existing work, blockers, chosen depth
 ├── brief.md                 # PO: lean depth only (replaces the three below)
 ├── research.md              # PO: market research (deep only)
 ├── codemap.md               # PO: what already exists in the code
 ├── blueprint.md             # PO: machine-ready specification
+├── ux.md · ui.md            # UX/UI: flows, states, wireframe board · visual spec
+├── architecture.md          # Architect: design, decisions, infra impact (ADRs in docs/adr/)
 ├── tasks-report.md          # PO: Epic and Stories created
 ├── tech-lead-APP-012.md     # DEV: technical plan
 ├── code-review-APP-012-1.md # DEV: review of attempt 1
@@ -120,7 +124,8 @@ docs/initiatives/login-with-google/
 ├── doc-sync-report-APP-012.md
 ├── qa-plan-APP-012.md       # QA: test plan
 ├── qa-report-APP-012.md     # QA: result
-└── evidence/                # QA: videos, screenshots, logs
+├── evidence/                # QA: videos, screenshots, logs
+└── ops-APP-020.md           # DevOps: pipeline/infra change
 ```
 
 This gives traceability: you can find out why a decision was made by reading the blueprint and the technical plan,
@@ -128,8 +133,9 @@ months later.
 
 ## 6. The team: roles you turn on and off
 
-The `team` block of the config says which roles the project has: PO, UX/UI, Architect, tech lead, developers,
-code review, QA, CR and DevOps. Without it, the factory runs as before (UX/UI, Architect and DevOps off).
+The `team` block of the config says which roles the project has: Discovery, PO, UX/UI, Architect, tech lead,
+developers, code review, QA, CR and DevOps. Without it, Discovery is on and the rest runs as before (UX/UI,
+Architect and DevOps off).
 
 - Every point that calls a role checks first that it is on. A role that is off is **skipped and named** in the
   final report; its own command stops and says which key turns it on.
@@ -140,9 +146,9 @@ With everything on, the full flow is:
 
 ```mermaid
 flowchart LR
-    PO[PO triage] --> CM[Code map] --> UX[UX/UI] --> AR[Architect] --> BP[Blueprint] --> T[Stories]
+    DI[Discovery] --> PO[PO triage] --> CM[Code map] --> UX[UX/UI] --> AR[Architect] --> BP[Blueprint] --> T[Stories]
     T --> DEV[DEV] --> CR[CR] --> QA[QA] --> OPS[DevOps deploy]
 ```
 
-See [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
+See [`/factory:discover`](factories/discover.md), [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
 and the [`team` keys](reference/config.md).

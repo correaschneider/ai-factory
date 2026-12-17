@@ -124,7 +124,7 @@ models:                               # opcional
 | `po` | desempate da triagem de profundidade (`default_depth`) | PO |
 | `dev` | divisão back/front, posição do doc sync, tentativas, commit e push; profundidade padrão, limiar de review e caminhos sensíveis no lean | DEV |
 | `models` | modelo por papel | todas |
-| `team` | quais papéis rodam (PO, UX/UI, arquiteto, tech lead, devs, code review, QA, CR, DevOps); ausente = comportamento atual | todas |
+| `team` | quais papéis rodam (Discovery, PO, UX/UI, arquiteto, tech lead, devs, code review, QA, CR, DevOps); ausente = padrões (Discovery ligado; UX/UI, arquiteto e DevOps desligados) | todas |
 | `devops` | driver de CI, pipelines, ambientes, aprovação de deploy, provedor de segredos (só com `team.devops.enabled`) | DevOps |
 
 ## Chaves obrigatórias por fábrica
@@ -157,8 +157,8 @@ models:                               # opcional
 
 ## Time e DevOps
 
-Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → todo papel se comporta como antes
-(Discovery, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
+Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → os padrões
+(Discovery, PO, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
 [`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
 
 ```yaml

@@ -124,7 +124,7 @@ models:                               # optional
 | `po` | depth tie-breaker of the triage (`default_depth`) | PO |
 | `dev` | back/front split, doc sync position, attempts, commit and push; default depth, review threshold and sensitive paths in lean | DEV |
 | `models` | model per role | all |
-| `team` | which roles run (PO, UX/UI, architect, tech lead, devs, code review, QA, CR, DevOps); absent = today's behavior | all |
+| `team` | which roles run (Discovery, PO, UX/UI, architect, tech lead, devs, code review, QA, CR, DevOps); absent = defaults (Discovery on, UX/UI, architect and DevOps off) | all |
 | `devops` | CI driver, pipelines, environments, deploy approval, secrets provider (only with `team.devops.enabled`) | DevOps |
 
 ## Required keys per factory
@@ -157,8 +157,8 @@ models:                               # optional
 
 ## Team and DevOps
 
-Optional. Declares which roles the factory may run in the project. Absent → every role behaves as before
-(Discovery, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
+Optional. Declares which roles the factory may run in the project. Absent → the defaults
+(Discovery, PO, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
 [`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
 
 ```yaml

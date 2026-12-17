@@ -12,15 +12,22 @@ agents in isolated contexts and **stopping points where a human decides**.
 
 ```mermaid
 flowchart LR
-    I([Initiative]) --> PO[/factory:po/]
+    I([Initiative]) --> DS[/factory:discover/]
+    DS -->|discovery.md| PO[/factory:po/]
+    PO -.->|optional| UX[/factory:ux/]
+    PO -.->|optional| AR[/factory:arch/]
     PO -->|Epic + Stories in the tracker| DEV[/factory:dev/]
-    DEV -->|code on the branch + task in QA| QA[/factory:qa/]
     DEV -.->|MR/PR opened| CR[/factory:cr/]
+    DEV -->|next role that is on| QA[/factory:qa/]
     CR -->|approved| QA
     CR -->|rejected| DEV
-    QA -->|everything passed| D([Done])
+    QA -->|everything passed| OPS[/factory:ops/]
     QA -->|failures| B([Bugs linked to the task])
+    OPS -->|deployed| D([Done])
 ```
+
+Every role except the developer can be turned off in the `team` block of the config; the task always goes to the
+next role that is on.
 
 ## What it solves
 
@@ -32,7 +39,7 @@ The factory replaces the loose request with a **process**:
 
 - **Steps with defined input and output.** Each step produces a Markdown artifact (research, code map,
   blueprint, technical plan, reports) and only moves forward if that artifact passes a *gate*.
-- **One role per agent.** Researcher, blueprint architect, tech lead, developer, reviewer, QA: each one
+- **One role per agent.** Interviewer, researcher, UX/UI, architect, tech lead, developer, reviewer, QA, DevOps: each one
   runs in its own context, with the tools the role needs and nothing more.
 - **The tracker is part of the flow.** Stories are born in the tracker, the task changes status as the
   work progresses, comments record what was done, QA bugs become issues linked to the task.
@@ -51,6 +58,10 @@ The factory replaces the loose request with a **process**:
 | [`/factory:dev`](factories/dev.md) | task id | technical plan, code on the branch, review, validated build and task in QA |
 | [`/factory:qa`](factories/qa.md) | task id | test plan, backend and E2E tests, execution with video and **done** or **bugs** |
 | [`/factory:cr`](factories/cr.md) | task id | review and security audit of the MRs/PRs, **human verdict**, comments and status |
+| [`/factory:discover`](factories/discover.md) | `--project` or initiative | interview: the pain, success, scope, loose ends and the **keys and accounts** needed, with how to get them (on by default) |
+| [`/factory:ux`](factories/ux.md) | initiative or task id | flows, screen states and **wireframes** on a design canvas; visual specs with `--ui` (optional role) |
+| [`/factory:arch`](factories/arch.md) | initiative or task id | components, contracts, data model and **ADRs**, with your approval (optional role) |
+| [`/factory:ops`](factories/ops.md) | `setup`, task id or `deploy <env>` | pipelines, `ops` Stories and **deploys**, `auto` or with your approval per environment (optional role) |
 
 ## Where the human comes in
 
@@ -59,7 +70,10 @@ The factory automates the repetitive work, not the decisions:
 - **Configuration:** `/factory:init` suggests, but only writes what you confirm.
 - **Doubts along the way:** any agent that is not sure returns `BLOCKED` with the question, and the
   orchestrator asks you instead of guessing.
+- **Discovery:** the interview asks you about the pain and the success criteria before anyone plans.
+- **Architecture:** with `team.architect.approval: human`, the design waits for your OK before the blueprint.
 - **Code review:** the CR factory recommends, but you are the one who approves or rejects, with the reason.
+- **Deploy:** environments marked `gated` deploy only after your yes.
 - **Priority:** the PO factory creates the stories in the backlog; sprint order is the team's decision.
 
 ## Next steps

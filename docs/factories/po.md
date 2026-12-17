@@ -10,6 +10,12 @@ detailed enough for the DEV factory to implement without researching again.
 Example: `/factory:po Payment gateway integration`. Without an argument, the factory asks which
 initiative to process. Everything it produces goes into `docs/initiatives/<initiative-in-kebab-case>/`.
 
+## Before the triage: Discovery
+
+With Discovery on (the default), the PO first makes sure the initiative is understood: when the text does not state
+the pain, the success signal and the scope, it [interviews you](discover.md) in short rounds and writes
+`discovery.md`, with the keys and accounts the work will need. The triage, brief and blueprint read it.
+
 ## Depth: how much documentation the initiative deserves
 
 Not every request deserves a market study. Before any agent runs, the orchestrator does a short **triage**:
@@ -109,11 +115,24 @@ Uses the contract's authoring operations, so it works the same in Jira, ClickUp,
 
 **Gate:** Epic and Stories created, linked and listed in the report.
 
+## Optional roles inside the pipeline
+
+| Step | Runs when | Output |
+|---|---|---|
+| [UX/UI](ux.md) | after the Code Map, `team.ux_ui.enabled`, depth ≥ `from_depth` (never `lean`), and the triage marks UI impact | `ux.md` (+ `ui.md`), wireframe board |
+| [Architect](arch.md) | before the Blueprint, `team.architect.enabled`, depth ≥ `from_depth` **or** an architecture signal in the triage | `architecture.md`, ADRs; waits for your OK when `approval: human` |
+| Wireframes by the PO | UX/UI off, `standard`/`deep`, UI impact | a "Wireframes" section in the blueprint and a board |
+
+The triage now also reports **UI impact** (`none`, `flow`, `visual`) and an **architecture signal**. Each step checks
+that its role is on; a role that is off is skipped and named in the report. Infra needs listed by the Architect are
+**proposed** as Stories labeled `ops`, and created only after you confirm.
+
 ## What the PO factory doesn't do
 
 - **It doesn't prioritize the sprint.** The stories are born in the backlog; order is the team's decision.
 - **It doesn't create stories for Phase 2.** The full scope is described in the Epic, only as a reference.
-- **It doesn't decide internal architecture.** Layers, patterns and code split belong to the tech lead, in DEV.
+- **It doesn't decide internal architecture.** Layers, patterns and code split belong to the tech lead, in DEV; system
+  design belongs to the Architect, when that role is on.
 
 ## Config it requires
 
@@ -128,3 +147,4 @@ authoring keys (`tracker.project_path` in GitLab; `board_path`, `epic_folder`, `
 | `po.researcher` · `po.codemap` | `opus` |
 | `po.blueprint` · `po.brief` | `fable` |
 | `po.tasks` | `sonnet` |
+| `po.ux_ui` · `arch.architect` | `fable` |

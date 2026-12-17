@@ -1,6 +1,6 @@
 # Conceitos
 
-A fábrica é pequena de propósito: cinco commands, alguns agents e um contrato. O que faz ela servir
+A fábrica é pequena de propósito: um punhado de commands, alguns agents e um contrato. O que faz ela servir
 projetos diferentes são quatro ideias.
 
 ## 1. Um config por projeto
@@ -66,11 +66,12 @@ o seu tracker entende:
 |---|---|---|
 | `backlog` | a story existe, ninguém começou | PO cria aqui · DEV lê |
 | `in_progress` | desenvolvimento em andamento | DEV |
-| `qa_gate` | pronto para QA (handoff DEV → QA) | DEV move · QA lê |
+| `qa_gate` | pronto para QA (handoff para o QA) | DEV ou CR move · QA lê |
 | `in_qa` | QA em andamento | QA |
 | `done` | aprovado no QA | QA |
 | `review_gate` · `in_review` | pronto para CR · CR em andamento | CR |
 | `review_approved` · `review_returned` | CR aprovou (avança) · CR reprovou (volta) | CR |
+| `ready_to_deploy` · `deployed` | esperando o DevOps · deploy feito no ambiente final (só com DevOps ligado) | QA ou CR move · DevOps |
 
 O valor de cada um depende do driver: no Jira e no ClickUp é o nome do status (`"Em QA"`); no GitLab e no GitHub é
 um estado mais uma label (`{state: opened, label: ready-for-qa}`); no Markdown é uma pasta mais uma label.
@@ -108,11 +109,14 @@ Cada iniciativa ganha uma pasta `docs/initiatives/<nome>/` com tudo o que as fá
 
 ```text
 docs/initiatives/login-com-google/
+├── discovery.md             # Discovery — dor, sucesso, escopo, checklist de acessos
 ├── triage.md                # PO — trabalho existente, bloqueios, profundidade
 ├── brief.md                 # PO — só no lean (substitui os três abaixo)
 ├── research.md              # PO — pesquisa de mercado (só no deep)
 ├── codemap.md               # PO — o que já existe no código
 ├── blueprint.md             # PO — especificação machine-ready
+├── ux.md · ui.md            # UX/UI — fluxos, estados, board de wireframes · spec visual
+├── architecture.md          # Arquiteto — desenho, decisões, impacto de infra (ADRs em docs/adr/)
 ├── tasks-report.md          # PO — Epic e Stories criadas
 ├── tech-lead-APP-012.md     # DEV — plano técnico
 ├── code-review-APP-012-1.md # DEV — review da tentativa 1
@@ -120,7 +124,8 @@ docs/initiatives/login-com-google/
 ├── doc-sync-report-APP-012.md
 ├── qa-plan-APP-012.md       # QA — plano de testes
 ├── qa-report-APP-012.md     # QA — resultado
-└── evidence/                # QA — vídeos, screenshots, logs
+├── evidence/                # QA — vídeos, screenshots, logs
+└── ops-APP-020.md           # DevOps — mudança de pipeline/infra
 ```
 
 Isso dá rastreabilidade: dá para saber por que uma decisão foi tomada lendo o blueprint e o plano técnico,
@@ -128,8 +133,9 @@ meses depois.
 
 ## 6. O time: papéis que você liga e desliga
 
-O bloco `team` do config diz quais papéis o projeto tem: PO, UX/UI, Arquiteto, tech lead, devs, code review, QA, CR
-e DevOps. Sem ele, a fábrica roda como antes (UX/UI, Arquiteto e DevOps desligados).
+O bloco `team` do config diz quais papéis o projeto tem: Discovery, PO, UX/UI, Arquiteto, tech lead, devs, code
+review, QA, CR e DevOps. Sem ele, o Discovery fica ligado e o resto roda como antes (UX/UI, Arquiteto e DevOps
+desligados).
 
 - Todo ponto que aciona um papel confere antes se ele está ligado. Papel desligado é **pulado e nomeado** no
   relatório final; o comando dele para e diz qual chave liga.
@@ -140,9 +146,9 @@ Com tudo ligado, o fluxo completo é:
 
 ```mermaid
 flowchart LR
-    PO[Triagem do PO] --> CM[Code map] --> UX[UX/UI] --> AR[Arquiteto] --> BP[Blueprint] --> T[Stories]
+    DI[Discovery] --> PO[Triagem do PO] --> CM[Code map] --> UX[UX/UI] --> AR[Arquiteto] --> BP[Blueprint] --> T[Stories]
     T --> DEV[DEV] --> CR[CR] --> QA[QA] --> OPS[Deploy DevOps]
 ```
 
-Veja [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
+Veja [`/factory:discover`](factories/discover.md), [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
 e as [chaves de `team`](reference/config.md).

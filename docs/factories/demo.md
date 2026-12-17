@@ -26,13 +26,20 @@ After showing what it created, the demo asks whether to run the [PO factory](po.
 factory-demo/
 ├── docs/initiatives/share-a-note-with-other-users/
 │   ├── research.md        # competitors, best practices, MVP
+│   ├── triage.md          # depth, UI impact, architecture signal
 │   ├── codemap.md         # what Notely already has and what is missing
+│   ├── ux.md              # flows, screen states, wireframe board link
+│   ├── architecture.md    # design and decisions (you approve it)
 │   ├── blueprint.md       # specification of each feature
 │   └── tasks-report.md    # Epic and Stories created
 └── tasks/
     ├── epics/EPIC-....md
     └── backlog/NOTE-001-....md, NOTE-002-....md, ...
 ```
+
+The demo config turns on **UX/UI** and the **Architect**, so you see the optional roles: the wireframes go to a private
+claude.ai design canvas when that connector is available (otherwise to `wireframes.md`), the ADRs go to `docs/adr/`,
+and the run stops once for your OK on the architecture.
 
 Market research uses web search; everything else happens only in the demo folder's files.
 

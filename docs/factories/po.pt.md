@@ -10,6 +10,12 @@ detalhada o bastante para a fábrica DEV implementar sem pesquisar de novo.
 Exemplo: `/factory:po Integração com gateway de pagamento`. Sem argumento, a fábrica pergunta qual
 iniciativa processar. Tudo o que ela produz vai para `docs/initiatives/<iniciativa-em-kebab-case>/`.
 
+## Antes da triagem: Discovery
+
+Com o Discovery ligado (o padrão), o PO primeiro garante que a iniciativa está entendida: quando o texto não diz a dor,
+o sinal de sucesso e o escopo, ele [entrevista você](discover.md) em rodadas curtas e grava `discovery.md`, com as
+chaves e contas que o trabalho vai precisar. A triagem, o brief e o blueprint leem esse arquivo.
+
 ## Profundidade: quanta documentação a iniciativa merece
 
 Nem todo pedido merece estudo de mercado. Antes de qualquer agente, o orquestrador faz uma **triagem** curta:
@@ -110,11 +116,24 @@ Usa as operações de autoria do contrato, então funciona igual em Jira, ClickU
 
 **Gate:** Epic e Stories criados, ligados e listados no relatório.
 
+## Papéis opcionais dentro do pipeline
+
+| Etapa | Roda quando | Saída |
+|---|---|---|
+| [UX/UI](ux.md) | depois do Code Map, `team.ux_ui.enabled`, profundidade ≥ `from_depth` (nunca `lean`) e a triagem marca impacto de UI | `ux.md` (+ `ui.md`), board de wireframes |
+| [Arquiteto](arch.md) | antes do Blueprint, `team.architect.enabled`, profundidade ≥ `from_depth` **ou** sinal de arquitetura na triagem | `architecture.md`, ADRs; espera seu OK quando `approval: human` |
+| Wireframes pelo PO | UX/UI desligado, `standard`/`deep`, impacto de UI | seção "Wireframes" no blueprint e um board |
+
+A triagem agora também informa o **impacto de UI** (`none`, `flow`, `visual`) e o **sinal de arquitetura**. Cada etapa
+confere se o papel está ligado; papel desligado é pulado e nomeado no relatório. As necessidades de infra listadas
+pelo Arquiteto são **propostas** como Stories com a label `ops` e só são criadas depois que você confirma.
+
 ## O que a fábrica PO não faz
 
 - **Não prioriza sprint.** As stories nascem no backlog; ordem é decisão do time.
 - **Não cria story para a Fase 2.** O escopo completo fica descrito no Epic, só como referência.
-- **Não decide arquitetura interna.** Camadas, padrões e divisão de código são do tech lead, na DEV.
+- **Não decide arquitetura interna.** Camadas, padrões e divisão de código são do tech lead, na DEV; o desenho do
+  sistema é do Arquiteto, quando esse papel está ligado.
 
 ## Config que ela exige
 
@@ -129,3 +148,4 @@ autoria do driver (`tracker.project_path` no GitLab; `board_path`, `epic_folder`
 | `po.researcher` · `po.codemap` | `opus` |
 | `po.blueprint` · `po.brief` | `fable` |
 | `po.tasks` | `sonnet` |
+| `po.ux_ui` · `arch.architect` | `fable` |

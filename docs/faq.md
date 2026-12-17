@@ -17,16 +17,24 @@ The plugin's instructions are in English, but everything the factory produces (a
 `docs/initiatives/`, tracker and MR comments, messages to you) follows `language` in `factory.config.md`, for
 example `en` or `pt-BR`. Without that key, it answers in the language you write in.
 
-## Do I need to use all four factories?
+## Do I need to use every factory?
 
 No. Each one runs on its own, as long as the task is in its entry status. You can use only CR to
-review MRs, or only QA to test what the team developed by hand.
+review MRs, or only QA to test what the team developed by hand. The `team` block of the config turns roles on and
+off: with the PO off, tasks go straight to `/factory:dev`; with QA off, DEV hands off to the next role that is on.
+
+## Does the factory ask me for keys or tokens?
+
+It tells you which ones are needed, never asks for their values. The Discovery interview builds a checklist of the
+keys, tokens and accounts the work needs, with how to get each one and where it goes (CLI login, MCP connector,
+environment variable or CI secret). Never paste a secret in the chat; if one slips, revoke it and create a new one.
 
 ## Does the factory push or merge on its own?
 
 - **Push:** only if the config says so. With `dev.commit.push: manual` DEV doesn't push; with `mr` it opens the
   Merge Request.
 - **Merge:** never. Approving is a human decision; the CR factory recommends, and you approve or reject.
+- **Deploy:** only with the DevOps role on, and per environment: `auto` deploys on its trigger, `gated` waits for your yes.
 - **Fixed guarantees:** no factory commits to a protected branch, and none does `push --force`.
 
 ## What happens when the agent doesn't know something?
