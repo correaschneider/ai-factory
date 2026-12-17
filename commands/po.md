@@ -94,8 +94,11 @@ wireframes section. `lean` → never wireframes.
 | DEPTH | Steps | Artifacts in `docs/initiatives/{name}/` |
 |---|---|---|
 | **lean** | Brief → Tasks | `brief.md` (≤ ~80 lines) |
-| **standard** | Code Map → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) |
-| **deep** | Researcher → Code Map → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` |
+| **standard** | Code Map → [UX/UI] → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) [+ `ux.md`] |
+| **deep** | Researcher → Code Map → [UX/UI] → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` [+ `ux.md`, `ui.md`] |
+
+`[UX/UI]` runs only when `on(ux_ui)`, `DEPTH` ≥ `team.ux_ui.from_depth` and `UI_IMPACT ≠ none`; otherwise it is
+skipped and named in the final report.
 
 ### Brief (lean only) → `brief.md`
 ```
@@ -115,6 +118,13 @@ Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-researcher.md`. Initiative: $A
 Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-codemap.md`. Initiative: $ARGUMENTS | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: docs/initiatives/{name}/ | Depth: {DEPTH}
 ```
 **Gate:** mapped what already exists (via `config.docs_map.codebase`) + gaps + dependencies + risks.
+
+### UX/UI (standard, deep — only when on) → `ux.md` [+ `ui.md`]
+```
+Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-uxui.md`. Initiative: $ARGUMENTS | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: docs/initiatives/{name}/ | Depth: {DEPTH} | UI impact: {UI_IMPACT} | Stage: {ux+ui when team.ux_ui.ui and UI_IMPACT = visual, else ux} | Design driver: {team.ux_ui.design.driver}
+```
+**Gate:** `ux.md` with flows, screens, states and the board link (+ `ui.md` when the stage had UI). The Blueprint
+prompt then carries ` | UX: docs/initiatives/{name}/ux.md` and **not** `Wireframes: po` (UX/UI owns the wireframes).
 
 ### Blueprint (standard, deep) → `blueprint.md`
 ```

@@ -98,12 +98,23 @@ keep the current depth with the risk written in the final report. **Never raise 
 | `UPSTREAM_BUG` | escalate to the human; does **not** consume a retry |
 | `ESCALATE` | **STOP and ASK the human** whether to raise the depth (see Escalation); does **not** consume a retry |
 
+### STEP 1b — UX/UI on demand (only when `on(ux_ui)`)
+After the plan (Tech Lead, or the lean plan), if the task **adds a screen or changes a flow** (`ui_impact` returned by
+the Tech Lead; in lean, judged from the task body) **and** has no wireframe (no `Wireframes:` line in the task body or
+comments, no `{DIR}/ux.md` covering its screens), run the UX/UI worker for this task before the Developer:
+```
+Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-uxui.md`. Initiative: {name} | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: {DIR} | Depth: {DEPTH} | UI impact: {ui_impact} | Stage: {ux+ui when team.ux_ui.ui and ui_impact = visual, else ux} | Design driver: {team.ux_ui.design.driver} | Task: $ARGUMENTS + body
+```
+Skip it (and name it) when `DEPTH` is below `team.ux_ui.from_depth` (`lean` always). The Developer then gets
+`ux_path` (and `ui_path`) in its prompt. `BLOCKED` → ask the human.
+
 ### STEP 1 — Tech Lead (agent `factory:dev-tech-lead`) → `{DIR}/tech-lead-$ARGUMENTS.md` — standard/deep only
 Prompt = common briefing + `mode: short` (standard) or `mode: full` (deep). **Gate:** artifact saved (impact map for a Story, root cause for a Bug) and
-`scope` returned (`backend`/`frontend`/`both`).
+`scope` returned (`backend`/`frontend`/`both`) and `ui_impact` (`none`/`flow`/`visual`).
 
 ### STEP 2 — Developer (agent `factory:dev-developer`) → code in the repos
-Prompt = common briefing + `plan_path` (`{DIR}/tech-lead-$ARGUMENTS.md`, or `{DIR}/plan-$ARGUMENTS.md` in lean) + `scope` + `repo_path`.
+Prompt = common briefing + `plan_path` (`{DIR}/tech-lead-$ARGUMENTS.md`, or `{DIR}/plan-$ARGUMENTS.md` in lean) + `scope` + `repo_path`
++ `ux_path`/`ui_path` when they exist (`{DIR}/ux.md`, `{DIR}/ui.md`).
 - **`config.dev.developer_split: true`** and `scope == both` → launch **two instances in the same message**
   (one `scope: backend`, the other `scope: frontend`), running in parallel in separate repos.
 - **`developer_split: false`** → one instance with `scope: both`.
