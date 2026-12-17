@@ -56,8 +56,18 @@ ORM/migrations × entities+schema; jobs/queues × async handlers) — follow `co
 ### Feature 2: … (same format)
 ## Complete Scope (Phase 2+)  — overview, no technical detail
 ## Dependency Map
+## Wireframes  — only with `Wireframes: po` (board link + Screen/Feature/States table)
 ## Complexity Estimate  | Feature | Backend | Frontend | Data | Total |  (S/M/L)
 ```
+
+## Wireframes (only when the prompt carries `Wireframes: po`)
+UX/UI is off, so the PO draws **low-fi** wireframes. Load `{plugin}/drivers/design/{Design driver}.md` (file missing →
+`STATUS: BLOCKED`). `create_board` → one `add_frame` per screen the MVP features touch, with the states each one needs
+(empty, loading, error, success, per persona when it changes) → `link_board`. Add a **"Wireframes"** section after the
+features: board link + a table `| Screen | Feature | States |`. In each feature's Frontend part, name the frame.
+Wireframes show structure and flow, not visual design. Without `Wireframes: po`, write no wireframes.
+When the prompt carries `UX: docs/initiatives/{name}/ux.md`, read it and reference its screens and board instead
+of redrawing them.
 
 ## Depth
 - `deep` → the full output above.

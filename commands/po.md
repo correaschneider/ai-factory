@@ -61,12 +61,18 @@ Read the initiative and skim the CodeBase index (`config.docs_map.codebase`) —
 Ties → `config.po.default_depth` (absent → `standard`). Business decisions that are still open (a KPI formula, a
 process rule) do **not** raise the depth by themselves: they become questions in the brief/blueprint.
 
+### 1c-bis. UI impact
+Classify `UI_IMPACT`: `none` (no screen changes) · `flow` (new screen, new step or changed navigation) ·
+`visual` (new look: components, layout, visual identity). It decides who draws wireframes (CONTRACT → "Team" →
+"Wireframes — who draws them"). Record it in `triage.md` and show it in 1d.
+
 ### 1d. Confirm with the human (one message)
 ```
 Triage — {initiative}
 Existing work: <#ref title (status) — covers all|part|none> … | none found
 Stale blockers: <#ref "blocked by X" — X already in {base}> | none
 Suggested depth: lean|standard|deep — <2-3 reasons from the table>
+UI impact: none|flow|visual
 Options: [proceed with <depth>] [use another depth] [continue the existing #ref instead] [cancel]
 ```
 - `--depth` given → skip the depth question, but **still report** 1a/1b findings and stop if work already exists.
@@ -79,7 +85,11 @@ Options: [proceed with <depth>] [use another depth] [continue the existing #ref 
 
 ## STEP 2 — Pipeline by depth (each step = sub-agent via Task, isolated context)
 Apply the **gate** after each step: validate the expected artifact; failed → **STOP** and report.
-Every worker prompt line carries ` | Depth: {DEPTH}`.
+Every worker prompt line carries ` | Depth: {DEPTH} | UI impact: {UI_IMPACT}`.
+
+**Wireframes when UX/UI is off:** `DEPTH` in `standard|deep`, `UI_IMPACT ≠ none` and `on(ux_ui)` false → the
+Blueprint prompt also carries ` | Wireframes: po | Design driver: {team.ux_ui.design.driver}` and the gate checks the
+wireframes section. `lean` → never wireframes.
 
 | DEPTH | Steps | Artifacts in `docs/initiatives/{name}/` |
 |---|---|---|
@@ -111,6 +121,7 @@ Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-codemap.md`. Initiative: $ARGU
 Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-blueprint.md`. Initiative: $ARGUMENTS | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: docs/initiatives/{name}/ | Depth: {DEPTH}
 ```
 **Gate:** every feature has backend + frontend + error handling + testable acceptance criteria + complexity;
+with `Wireframes: po` → a "Wireframes" section with the board link (or `wireframes.md` on fallback) and one frame per screen;
 `standard` → also within the size cap.
 
 ### Tasks (all depths) → Stories (+ Epic) in the tracker
