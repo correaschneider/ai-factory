@@ -3,16 +3,32 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
-## Não lançado (1.7)
-- **`CONTRACT.md`: time configurável.** Bloco opcional `team` no `factory.config.md` diz quais papéis rodam no
-  projeto (PO, UX/UI, arquiteto, tech lead, devs, code review, QA, CR, DevOps); ausente = comportamento atual.
-  Papel desligado é pulado e nomeado; comando avulso de papel desligado para.
-- Handoffs dinâmicos (DEV → CR → QA → DevOps → `done`, pulando quem está desligado) e status lógicos
-  `ready_to_deploy` e `deployed` (só com DevOps ligado).
-- Bloco `devops` (driver de CI, pipelines, ambientes com deploy `auto` ou `gated`, provedor de segredos) e dois
-  eixos de driver novos: `ci` (pipelines e deploy) e `design` (wireframes e telas; padrão `claude-artifacts`).
+## 1.7.0 — 2026-12-17
+- **Time configurável (`team`).** Bloco opcional no `factory.config.md` diz quais papéis rodam no projeto: PO,
+  UX/UI, Arquiteto, tech lead, devs, code review, QA, CR e DevOps. Sem o bloco, nada muda. Papel desligado é pulado
+  e nomeado no relatório; comando de papel desligado para. Todo ponto que aciona um papel confere antes se ele está
+  ligado.
+- **Handoff dinâmico:** a task vai para o próximo papel ligado (DEV → CR → QA → DevOps → `done`). Status lógicos
+  novos `ready_to_deploy` e `deployed` (só com DevOps). PO opcional: as tasks podem ir direto para a DEV; tech
+  lead e code review também podem ser desligados.
+- **UX/UI** (`/factory:ux`, worker `po-uxui`): fluxos, estados de tela e wireframes; etapa de UI opcional (tokens,
+  componentes, spec visual). Roda no PO depois do code map (a partir do `standard`, nunca no `lean`), e a DEV chama
+  sozinha quando a task tem tela nova sem wireframe.
+- **Wireframes no PO** quando o UX/UI está desligado (`standard` e `deep`, só com impacto de UI). Triagem ganha
+  "impacto de UI" e "sinal de arquitetura".
+- **Eixo de driver de design** (`drivers/design/`), padrão `claude-artifacts`: Artifacts do claude.ai no canvas de
+  design; sem o conector, cai para `wireframes.md`.
+- **Arquiteto** (`/factory:arch`, agent `arch-architect`, sem `Edit`/`Bash`): componentes, contratos, modelo de
+  dados, integrações, requisitos não funcionais e ADRs. Roda antes do blueprint, com aprovação humana configurável;
+  o tech lead escala para ele (`ESCALATE: architecture:`). Só lista o impacto de infra; quem cria as Stories `ops`
+  é o PO.
+- **DevOps** (`/factory:ops setup | <task> | deploy <env>`, agent `ops-devops`): cria e estende pipelines,
+  implementa Stories `ops` e faz deploy. Deploy `auto` ou `gated` por ambiente, disparado por `qa_done`,
+  `cr_approved` ou à mão. Nunca grava nem imprime segredo. **Eixo de driver de CI** (`drivers/ci/`):
+  `github-actions` e `gitlab-ci`.
+- `/factory:init` pergunta o time e detecta ferramentas de DevOps e design system; `/factory:start` mostra o time.
 - Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
-- Só contrato e documentação por enquanto: as fábricas passam a ler `team` no próximo passo.
+- O demo liga UX/UI e Arquiteto no pipeline do PO.
 
 ## 1.6.3 — 2026-11-24
 - Ajustes pedidos pela revisão automática do diretório (que recusou a 1.6.2 pelos avisos): a instalação no README e

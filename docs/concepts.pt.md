@@ -125,3 +125,24 @@ docs/initiatives/login-com-google/
 
 Isso dá rastreabilidade: dá para saber por que uma decisão foi tomada lendo o blueprint e o plano técnico,
 meses depois.
+
+## 6. O time: papéis que você liga e desliga
+
+O bloco `team` do config diz quais papéis o projeto tem: PO, UX/UI, Arquiteto, tech lead, devs, code review, QA, CR
+e DevOps. Sem ele, a fábrica roda como antes (UX/UI, Arquiteto e DevOps desligados).
+
+- Todo ponto que aciona um papel confere antes se ele está ligado. Papel desligado é **pulado e nomeado** no
+  relatório final; o comando dele para e diz qual chave liga.
+- A task vai para o **próximo papel ligado**: DEV → CR → QA → DevOps → `done`. Com o PO desligado, as tasks são
+  criadas à mão e vão direto para o `/factory:dev`.
+
+Com tudo ligado, o fluxo completo é:
+
+```mermaid
+flowchart LR
+    PO[Triagem do PO] --> CM[Code map] --> UX[UX/UI] --> AR[Arquiteto] --> BP[Blueprint] --> T[Stories]
+    T --> DEV[DEV] --> CR[CR] --> QA[QA] --> OPS[Deploy DevOps]
+```
+
+Veja [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
+e as [chaves de `team`](reference/config.md).

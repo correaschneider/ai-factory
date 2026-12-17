@@ -1,7 +1,7 @@
 {
   "name": "factory",
-  "version": "1.6.3",
-  "description": "Config-driven agent factories for Claude Code: PO (initiative → stories), DEV (task → code), QA (tests + evidence) and CR (code review), with tracker, code host and E2E drivers. Output in your language (config.language).",
+  "version": "1.7.0",
+  "description": "Config-driven agent factories for Claude Code: PO (initiative → stories), UX/UI, Architect, DEV (task → code), QA (tests + evidence), CR (code review) and DevOps (pipelines + deploy), with a configurable team, with tracker, code host and E2E drivers. Output in your language (config.language).",
   "author": {
     "name": "Pedro Schneider"
   },

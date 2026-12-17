@@ -195,7 +195,7 @@ devops:
 - A role that is off is **skipped and named** in the final report; its standalone command **stops** and says
   which key turns it on.
 - The next status after DEV, CR and QA depends on which roles are on (DEV → CR → QA → DevOps → `done`).
-- UX/UI, Architect and DevOps arrive in later versions; until then, turning them on stops the factory.
+- Turning on UX/UI, Architect or DevOps adds their commands: [`/factory:ux`](../factories/ux.md), [`/factory:arch`](../factories/arch.md), [`/factory:ops`](../factories/ops.md).
 
 ## Gotchas
 

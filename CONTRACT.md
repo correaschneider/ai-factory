@@ -50,7 +50,7 @@ names, `STATUS:` values and config keys.
   `qa_gate`×`in_qa`). Only required for the CR factory.
 - **Logical statuses of DevOps:** `ready_to_deploy`, `deployed` → only required when `team.devops.enabled: true`
   (see "Handoffs").
-- **Logical labels:** `approved`, `auto`, `generated`, `needs_human`, `upstream_bug` → `config.tracker.labels.<logical>`
+- **Logical labels:** `approved`, `auto`, `generated`, `needs_human`, `upstream_bug`, `ops` (infra Stories; absent → `ops`) → `config.tracker.labels.<logical>`
 - **Issue types:** `bug` | `story`
 
 ### Status resolution (critical rule)
@@ -209,10 +209,6 @@ native statuses, use a discriminating **label/stage** declared in the config.
 
 The `team` block declares which roles the factory may run in this project. It is **optional**: when it is absent,
 every key takes the default below, which is exactly the behavior of the factory before `team` existed.
-
-> **Rollout:** the factories read `team` from v1.7. The UX/UI, Architect and DevOps roles, and the `ci` and
-> `design` driver axes below, ship in later versions; until a role ships, `enabled: true` on it → **STOP**
-> ("role not available in this plugin version").
 
 | Key | Values | Default | Role |
 |---|---|---|---|

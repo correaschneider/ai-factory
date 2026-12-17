@@ -148,6 +148,10 @@ dev:
   doc_sync_order: after_self_test
   retries: 3
   commit: { by: pipeline, push: manual }
+
+team:                     # the demo shows the optional roles of the PO pipeline
+  ux_ui:     { enabled: true, ui: false, design: { driver: claude-artifacts } }
+  architect: { enabled: true, approval: human }
 ---
 
 # Project notes
@@ -161,7 +165,9 @@ dev:
 Show the created tree (`find DEMO -not -path '*/.git*' | sort`, trimmed) and explain in 3–4 lines: the config,
 the CodeBase map, the kanban. Then **ASK** (AskUserQuestion):
 - **Run the PO factory now** on the sample initiative **"Share a note with other users"** (translated to the
-  output language). It runs 4 agents in sequence, including web research, and takes a few minutes.
+  output language). It runs 6 agents in sequence (research, code map, UX/UI, architect, blueprint, tasks),
+  including web research, stops once for your OK on the architecture, and takes a few minutes. The wireframes go to a
+  claude.ai design canvas when that connector is available, otherwise to `wireframes.md`.
 - **Only create the project** — stop here and show how to run it later.
 
 ---
@@ -178,7 +184,8 @@ All gates and rules of the PO factory apply as written.
 
 ## STEP 4 — Wrap up
 Report, in the output language:
-1. What was produced: `docs/initiatives/<name>/{triage,research,codemap,blueprint,tasks-report}.md`, the epic in
+1. What was produced: `docs/initiatives/<name>/{triage,research,codemap,ux,architecture,blueprint,tasks-report}.md`,
+   the wireframes (board link or `wireframes.md`), the ADRs in `docs/adr/`, the epic in
    `tasks/epics/`, the stories in `tasks/backlog/` (list their ids and titles).
 2. What to look at first: the blueprint and one story file (the story body carries the full blueprint block).
    Mention that a real request can run lighter: the triage suggests `lean` (one short brief) or `standard`.
@@ -186,6 +193,6 @@ Report, in the output language:
    CR need a real codebase, a tracker (or this Markdown kanban) and, for QA, a way to run tests.
 
 ## RULES
-- Never write outside `DEMO`; never touch an existing non-empty folder.
+- Never write outside `DEMO` (the design canvas, when used, is a private artifact of the user); never touch an existing non-empty folder.
 - No network access except the web research done by the PO researcher, and only if the user chose to run it.
 - If any PO gate fails, stop and report as the PO factory says; the demo files stay in place.

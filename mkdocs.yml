@@ -74,6 +74,9 @@ nav:
       - factories/dev.md
       - factories/qa.md
       - factories/cr.md
+      - factories/ux.md
+      - factories/arch.md
+      - factories/ops.md
   - Reference:
       - Configuration: reference/config.md
       - Drivers: reference/drivers.md

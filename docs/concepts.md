@@ -125,3 +125,24 @@ docs/initiatives/login-with-google/
 
 This gives traceability: you can find out why a decision was made by reading the blueprint and the technical plan,
 months later.
+
+## 6. The team: roles you turn on and off
+
+The `team` block of the config says which roles the project has: PO, UX/UI, Architect, tech lead, developers,
+code review, QA, CR and DevOps. Without it, the factory runs as before (UX/UI, Architect and DevOps off).
+
+- Every point that calls a role checks first that it is on. A role that is off is **skipped and named** in the
+  final report; its own command stops and says which key turns it on.
+- The task moves to the **next role that is on**: DEV → CR → QA → DevOps → `done`. With the PO off, tasks are
+  created by hand and go straight to `/factory:dev`.
+
+With everything on, the full flow is:
+
+```mermaid
+flowchart LR
+    PO[PO triage] --> CM[Code map] --> UX[UX/UI] --> AR[Architect] --> BP[Blueprint] --> T[Stories]
+    T --> DEV[DEV] --> CR[CR] --> QA[QA] --> OPS[DevOps deploy]
+```
+
+See [`/factory:ux`](factories/ux.md), [`/factory:arch`](factories/arch.md), [`/factory:ops`](factories/ops.md)
+and the [`team` keys](reference/config.md).

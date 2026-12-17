@@ -71,6 +71,17 @@ The driver name is the first word of `stack.frontend.e2e`, lowercased: `"Playwri
 | E6 `run` | how to run only the feature's tests and check the log |
 | E7 `result` | the result format and how to extract totals and failures |
 
+## CI drivers (DevOps)
+
+Selected by `devops.ci.driver`. Included: `github-actions` (`gh`) and `gitlab-ci` (`glab`). Operations:
+`scaffold_pipeline`, `run_pipeline`, `pipeline_status`, `deploy`. New tool = new `drivers/ci/<name>.md`.
+
+## Design drivers (UX/UI and PO wireframes)
+
+Selected by `team.ux_ui.design.driver` (default `claude-artifacts`: claude.ai Artifacts, design canvas). Operations:
+`create_board`, `add_frame`, `link_board`. Without the connector, frames go to `wireframes.md`. New tool = new
+`drivers/design/<name>.md`.
+
 ## Writing a new driver
 
 A new tracker, code host or E2E tool is **a new file**, no command changes:

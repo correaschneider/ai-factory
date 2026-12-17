@@ -20,13 +20,16 @@ the user has configured in Claude Code.
 ## Where it writes
 
 - in the **user's own repository**: artifacts in `docs/initiatives/<name>/`, code, tests and QA evidence;
-- in the **configured tracker and code host**: issues, comments and status changes.
+- in the **configured tracker and code host**: issues, comments and status changes; with the DevOps role on,
+  pipeline runs and deploys on the configured CI;
+- with the UX/UI role on (or PO wireframes), a **private design canvas** in the user's claude.ai Artifacts, when
+  that connector is available in the session.
 
 These artifacts may contain excerpts of the tasks that were read, including names and e-mails.
 
 ## Where data goes
 
-Only to the services the user configured (tracker, code host and Claude Code's web search), using the
+Only to the services the user configured (tracker, code host, CI, design tool and Claude Code's web search), using the
 credentials the user already has for those services. The plugin **never reads credential files or
 environment variables holding secrets**: access goes through CLIs and MCP servers that are already
 authenticated.

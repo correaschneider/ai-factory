@@ -35,10 +35,18 @@ When you want it on a real project, open the repository and run `/factory:init`.
 | `/factory:dev <task>` | Tech lead → developer → code review → self-test → doc sync → QA handoff |
 | `/factory:qa <task>` | Test plan → backend and E2E tests → run with evidence → done, or bugs |
 | `/factory:cr <task>` | Review and security audit of the task's MRs/PRs, human verdict, comments and status |
+| `/factory:ux <initiative\|task>` | UX/UI (optional role): flows, screen states and wireframes on a design canvas; visual specs with `--ui` |
+| `/factory:arch <initiative\|task>` | Architect (optional role): components, contracts, data model, ADRs, with your approval |
+| `/factory:ops setup\|<task>\|deploy <env>` | DevOps (optional role): creates and runs pipelines, deploys (`auto` or with your approval per environment) |
+
+**Your team, your roles.** The `team` block of the config turns roles on and off: PO, UX/UI, Architect, tech lead,
+developers, code review, QA, CR and DevOps. Without it the factory runs as it always did. The PO can be off (tasks go
+straight to `/factory:dev`), and the task always moves to the next role that is on (DEV → CR → QA → DevOps).
 
 Nothing is project-specific: everything comes from each repository's `docs/factory.config.md`, whose schema is
 in [`CONTRACT.md`](CONTRACT.md). Drivers cover Jira, ClickUp, GitLab, GitHub and a Markdown kanban as trackers,
-GitLab and GitHub as code hosts, and Cypress or Playwright for E2E.
+GitLab and GitHub as code hosts, Cypress or Playwright for E2E, GitHub Actions or GitLab CI for pipelines and deploy,
+and claude.ai Artifacts (design canvas) for wireframes.
 
 **Language:** the plugin's instructions are in English; everything it writes (artifacts, tracker and MR
 comments, messages) follows `language` in the config, for example `en` or `pt-BR`.
@@ -47,9 +55,10 @@ comments, messages) follows `language` in the config, for example `en` or `pt-BR
 
 ```
 commands/   orchestrators (what shows up in the menu)
-agents/     DEV workers (factory:dev-*)
-workers/    PO/QA/CR workers (read by path, not in the menu)
+agents/     DEV, Architect and DevOps workers (factory:dev-*, factory:arch-architect, factory:ops-devops)
+workers/    PO/UX/QA/CR workers (read by path, not in the menu)
 drivers/    trackers/{jira,clickup,gitlab,github,markdown} · scm/{gitlab,github} · e2e/{cypress,playwright}
+            ci/{github-actions,gitlab-ci} · design/{claude-artifacts}
 CONTRACT.md config schema, abstract operations, required keys and models per role
 ```
 
@@ -72,8 +81,13 @@ permissions the user configured, and always inside the project it runs in:
   status. With the `markdown` driver everything stays in files in the repository.
 - **Comments on merge/pull requests** through `glab`/`gh`, in the CR factory, only after the human verdict.
 - **Searches the web** (PO factory, market research step, `deep` depth only) with Claude Code's search tools.
+- **Runs pipelines and deploys** (DevOps role, only when `team.devops.enabled`): dispatches and follows runs with
+  `gh`/`glab` on the code host the user configured; environments marked `gated` deploy only after the user's yes.
+  Secrets are referenced by name, never read or written.
+- **Creates a design canvas** (UX/UI role or PO wireframes, only when the claude.ai Artifacts connector is available
+  in the session): a private artifact of the user; otherwise the wireframes go to a Markdown file.
 
-No data goes anywhere other than the tracker and code host the user configured. Actions that change the
+No data goes anywhere other than the tracker, code host and design tool the user configured. Actions that change the
 tracker or post MR comments go through the gates described in each command.
 
 ## Privacy

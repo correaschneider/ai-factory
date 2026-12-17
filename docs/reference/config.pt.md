@@ -194,7 +194,7 @@ devops:
 
 - Papel desligado é **pulado e nomeado** no relatório final; o comando avulso dele **para** e diz qual chave liga.
 - O próximo status depois de DEV, CR e QA depende dos papéis ligados (DEV → CR → QA → DevOps → `done`).
-- UX/UI, Arquiteto e DevOps chegam em versões seguintes; até lá, ligá-los faz a fábrica parar.
+- Ligar UX/UI, Arquiteto ou DevOps habilita os comandos deles: [`/factory:ux`](../factories/ux.md), [`/factory:arch`](../factories/arch.md), [`/factory:ops`](../factories/ops.md).
 
 ## Pegadinhas
 

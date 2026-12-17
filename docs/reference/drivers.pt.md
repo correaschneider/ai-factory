@@ -71,6 +71,17 @@ O nome do driver é a primeira palavra de `stack.frontend.e2e` em minúsculas: `
 | E6 `run` | como rodar só os testes da feature e conferir no log |
 | E7 `result` | formato do resultado e como extrair totais e falhas |
 
+## Drivers de CI (DevOps)
+
+Escolhido por `devops.ci.driver`. Incluídos: `github-actions` (`gh`) e `gitlab-ci` (`glab`). Operações:
+`scaffold_pipeline`, `run_pipeline`, `pipeline_status`, `deploy`. Ferramenta nova = novo `drivers/ci/<nome>.md`.
+
+## Drivers de design (UX/UI e wireframes do PO)
+
+Escolhido por `team.ux_ui.design.driver` (padrão `claude-artifacts`: Artifacts do claude.ai, canvas de design).
+Operações: `create_board`, `add_frame`, `link_board`. Sem o conector, as pranchas vão para `wireframes.md`.
+Ferramenta nova = novo `drivers/design/<nome>.md`.
+
 ## Escrevendo um driver novo
 
 Tracker, code host ou ferramenta de E2E nova é **um arquivo novo**, nenhum command muda:
