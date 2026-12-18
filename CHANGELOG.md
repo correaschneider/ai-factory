@@ -3,6 +3,10 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## 1.6.5 — 2026-12-18
+- O plugin volta para a raiz do repositório: o diretório acompanha a raiz e recusou a 1.6.4, que movia o plugin
+  para uma subpasta. Continua sem nenhuma imagem; o site usa o ícone embutido do tema.
+
 ## 1.6.4 — 2026-12-18
 - O plugin não leva mais nenhuma imagem: o diretório recusou a 1.6.3 por imagens que não consegue checar, e numa
   atualização só aceita as imagens idênticas às da versão publicada ou nenhuma. O site de documentação passa a
