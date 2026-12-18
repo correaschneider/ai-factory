@@ -3,6 +3,10 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## 1.6.4 — 2026-12-18
+- O plugin não leva mais nenhuma imagem além do ícone: o diretório recusou a 1.6.3 por imagens que não consegue
+  checar. O site de documentação passa a usar um ícone embutido do tema no lugar do logo.
+
 ## 1.6.3 — 2026-11-24
 - Ajustes pedidos pela revisão automática do diretório (que recusou a 1.6.2 pelos avisos): a instalação no README e
   no "Primeiros passos" aponta para o guia do Claude Code em vez de mostrar os comandos; o README descreve a
