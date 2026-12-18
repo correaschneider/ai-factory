@@ -159,7 +159,7 @@ models:                               # opcional
 
 Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → os padrões
 (Discovery, PO, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
-[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/plugins/factory/CONTRACT.md) → "Team".
+[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
 
 ```yaml
 team:

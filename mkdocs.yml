@@ -9,9 +9,8 @@ copyright: MIT · Pedro Schneider
 theme:
   name: material
   language: en
-  logo: assets/icon.png
-  favicon: assets/icon.png
   icon:
+    logo: material/factory
     repo: fontawesome/brands/github
   features:
     - navigation.tabs

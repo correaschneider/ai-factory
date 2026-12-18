@@ -35,10 +35,14 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
 - Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
 - O demo liga UX/UI e Arquiteto no pipeline do PO.
 
+## 1.6.5 — 2026-12-18
+- O plugin volta para a raiz do repositório: o diretório acompanha a raiz e recusou a 1.6.4, que movia o plugin
+  para uma subpasta. Continua sem nenhuma imagem; o site usa o ícone embutido do tema.
+
 ## 1.6.4 — 2026-12-18
-- O plugin agora mora em `plugins/factory/`, separado do site de documentação, e não leva nenhuma imagem: o
-  diretório recusou a 1.6.3 por imagens que não consegue checar, e numa atualização só aceita as imagens idênticas
-  às da versão publicada ou nenhuma. O ícone do plugin também saiu. O site continua com o logo, fora do pacote.
+- O plugin não leva mais nenhuma imagem: o diretório recusou a 1.6.3 por imagens que não consegue checar, e numa
+  atualização só aceita as imagens idênticas às da versão publicada ou nenhuma. O site de documentação passa a
+  usar um ícone embutido do tema no lugar do logo.
 
 ## 1.6.3 — 2026-11-24
 - Ajustes pedidos pela revisão automática do diretório (que recusou a 1.6.2 pelos avisos): a instalação no README e
