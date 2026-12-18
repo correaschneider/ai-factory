@@ -20,13 +20,16 @@ Claude Code.
 
 - no **repositório do próprio usuário**: artefatos em `docs/initiatives/<nome>/`, código, testes e
   evidências de QA;
-- no **tracker e no code host configurados**: issues, comentários e mudanças de status.
+- no **tracker e no code host configurados**: issues, comentários e mudanças de status; com o papel DevOps
+  ligado, execuções de pipeline e deploys no CI configurado;
+- com o papel UX/UI ligado (ou wireframes do PO), um **canvas de design privado** nos Artifacts do claude.ai do
+  usuário, quando esse conector está disponível na sessão.
 
 Esses artefatos podem conter trechos das tasks lidas, inclusive nomes e e-mails.
 
 ## Para onde os dados vão
 
-Somente para os serviços que o próprio usuário configurou (tracker, code host e a busca web do Claude
+Somente para os serviços que o próprio usuário configurou (tracker, code host, CI, ferramenta de design e a busca web do Claude
 Code), usando as credenciais que ele já tem nesses serviços. O plugin **nunca lê arquivo de credencial nem
 variável de ambiente com segredo**: o acesso passa pelas CLIs e servidores MCP já autenticados.
 

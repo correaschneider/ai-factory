@@ -1,7 +1,7 @@
 # /factory:dev
 
 Takes **a task from the backlog to the QA handoff**: plans, implements, reviews, validates the build, syncs the
-code documentation and moves the task to `qa_gate`.
+code documentation and hands the task to the next role that is on (`review_gate`, `qa_gate` or `done`).
 
 ```text
 /factory:dev <task-id> [--depth lean|standard|deep] [--model role=value]
@@ -26,6 +26,17 @@ without the label run `deep`, the full pipeline, unless `dev.default_depth` says
 Any agent can return `ESCALATE` when the work turns out bigger or more sensitive than the depth assumed; the
 orchestrator stops and asks whether to raise it. Skipped steps are named in the final report.
 
+## Team switches inside DEV
+
+- **Tech lead off** (`team.tech_lead.enabled: false`): every depth plans like `lean`, from the task body.
+- **Code review off**: the review step never runs, not even on a sensitive lean diff; the report says so.
+- **Developer scopes** (`team.devs`): a task that needs a scope that is off stops and says so.
+- **UX/UI on demand:** with UX/UI on, a task that adds a screen or changes a flow and has no wireframe gets one from
+  the [UX/UI role](ux.md) before the developer starts (from `team.ux_ui.from_depth`; never in `lean`).
+- **Architecture escalation:** when the tech lead finds a decision about the system (new component, data store,
+  integration, public contract), it returns `ESCALATE: architecture:`; with the [Architect](arch.md) on, it designs and
+  you approve before the plan is redone. With it off, you decide.
+
 ## Pipeline (`deep`)
 
 ```mermaid
@@ -37,7 +48,7 @@ flowchart TD
     CR -->|APPROVED| ST[4 · Self Test<br/>build and boot-check]
     ST -->|FAILED| D
     ST -->|PASSED| DS[Doc Sync]
-    DS --> F[5 · Commit and handoff<br/>task → qa_gate]
+    DS --> F[5 · Commit and handoff<br/>task → next role on]
 ```
 
 The doc sync can run **before the review** or **after the self test**, according to `dev.doc_sync_order`.
@@ -119,7 +130,8 @@ According to `dev.commit.by`, it either commits code and docs itself, or just le
 - **`dev.commit.by: pipeline`**: the orchestrator makes the selective commit with `git.commit_format`.
 - **`dev.commit.by: doc_sync`**: the doc sync has already committed (including the submodule pointer, if any).
 - **Push** according to `dev.commit.push`: `manual` doesn't push; `mr` opens the Merge Request.
-- Moves the task to **`qa_gate`**.
+- Moves the task to the **next role that is on**: `review_gate` (CR), else `qa_gate` (QA), else `done`. Without
+  the `team` block it is `qa_gate`, as before.
 
 ## Guarantees
 

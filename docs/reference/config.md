@@ -124,6 +124,8 @@ models:                               # optional
 | `po` | depth tie-breaker of the triage (`default_depth`) | PO |
 | `dev` | back/front split, doc sync position, attempts, commit and push; default depth, review threshold and sensitive paths in lean | DEV |
 | `models` | model per role | all |
+| `team` | which roles run (Discovery, PO, UX/UI, architect, tech lead, devs, code review, QA, CR, DevOps); absent = defaults (Discovery on, UX/UI, architect and DevOps off) | all |
+| `devops` | CI driver, pipelines, environments, deploy approval, secrets provider (only with `team.devops.enabled`) | DevOps |
 
 ## Required keys per factory
 
@@ -152,6 +154,49 @@ models:                               # optional
     `tracker.status.{review_gate, in_review, review_approved, review_returned}` (`review_gate` different from
     `in_review`), `scm.driver`, `scm.repos`, `scm.mr_target`, `scm.branch_convention`, `workspace.root`,
     `stack`, `docs_map.codebase`.
+
+## Team and DevOps
+
+Optional. Declares which roles the factory may run in the project. Absent → the defaults
+(Discovery, PO, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
+[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
+
+```yaml
+team:
+  discovery:   { enabled: true }        # interview in init and before the PO triage
+  po:          { enabled: true }        # false → tasks go straight to /factory:dev
+  ux_ui:
+    enabled: false
+    from_depth: standard                # never in lean
+    ui: true                            # also the visual stage
+    design: { driver: claude-artifacts } # claude.ai Artifacts, design canvas
+    design_system: docs/design-system
+  architect:
+    enabled: false
+    from_depth: standard
+    adr_dir: docs/adr
+    approval: human                     # human | auto
+  tech_lead:   { enabled: true }
+  devs:        { backend: true, frontend: true }
+  code_review: { enabled: true }
+  qa:          { enabled: true }
+  cr:          { enabled: true }
+  devops:      { enabled: false }       # true → the devops block is required
+
+devops:
+  ci: { driver: github-actions, pipeline_dir: .github/workflows }
+  iac: none
+  container: docker
+  environments:
+    staging:    { deploy: auto,  trigger: qa_done }
+    production: { deploy: gated, trigger: manual, final: true }
+  secrets: { provider: github-secrets } # reference only, never a value
+```
+
+- A role that is off is **skipped and named** in the final report; its standalone command **stops** and says
+  which key turns it on.
+- The next status after DEV, CR and QA depends on which roles are on (DEV → CR → QA → DevOps → `done`).
+- Turning on UX/UI, Architect or DevOps adds their commands: [`/factory:ux`](../factories/ux.md), [`/factory:arch`](../factories/arch.md), [`/factory:ops`](../factories/ops.md).
 
 ## Gotchas
 

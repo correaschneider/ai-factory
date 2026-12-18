@@ -1,7 +1,7 @@
 # /factory:dev
 
 Leva **uma task do backlog até o handoff de QA**: planeja, implementa, revisa, valida o build, sincroniza a
-documentação do código e move a task para `qa_gate`.
+documentação do código e entrega a task ao próximo papel ligado (`review_gate`, `qa_gate` ou `done`).
 
 ```text
 /factory:dev <task-id> [--depth lean|standard|deep] [--model papel=valor]
@@ -26,6 +26,17 @@ a label roda `deep`, o pipeline completo, a menos que `dev.default_depth` diga o
 Qualquer agente pode devolver `ESCALATE` quando o trabalho se mostra maior ou mais sensível do que a profundidade
 supunha; o orquestrador para e pergunta se sobe. Etapas puladas aparecem nomeadas no relatório final.
 
+## Chaves do time dentro da DEV
+
+- **Tech lead desligado** (`team.tech_lead.enabled: false`): toda profundidade planeja como no `lean`, a partir do corpo da task.
+- **Code review desligado**: a etapa de review nunca roda, nem em diff sensível no lean; o relatório diz isso.
+- **Escopos de developer** (`team.devs`): task que precisa de um escopo desligado para e avisa.
+- **UX/UI sob demanda:** com UX/UI ligado, a task que cria tela ou muda fluxo e não tem wireframe ganha um do
+  [papel UX/UI](ux.md) antes do developer começar (a partir de `team.ux_ui.from_depth`; nunca no `lean`).
+- **Escalada de arquitetura:** quando o tech lead encontra uma decisão de sistema (componente novo, banco, integração,
+  contrato público), devolve `ESCALATE: architecture:`; com o [Arquiteto](arch.md) ligado, ele desenha e você aprova
+  antes do plano ser refeito. Desligado, você decide.
+
 ## Pipeline (`deep`)
 
 ```mermaid
@@ -37,7 +48,7 @@ flowchart TD
     CR -->|APPROVED| ST[4 · Self Test<br/>build e boot-check]
     ST -->|FAILED| D
     ST -->|PASSED| DS[Doc Sync]
-    DS --> F[5 · Commit e handoff<br/>task → qa_gate]
+    DS --> F[5 · Commit e handoff<br/>task → próximo papel ligado]
 ```
 
 O doc sync pode rodar **antes do review** ou **depois do self test**, conforme `dev.doc_sync_order`.
@@ -119,7 +130,8 @@ Conforme `dev.commit.by`, ele mesmo commita código e docs, ou só deixa as edi�
 - **`dev.commit.by: pipeline`**: o orquestrador faz o commit seletivo com `git.commit_format`.
 - **`dev.commit.by: doc_sync`**: o doc sync já commitou (inclusive o ponteiro de submódulo, se houver).
 - **Push** conforme `dev.commit.push`: `manual` não faz push; `mr` abre o Merge Request.
-- Move a task para **`qa_gate`**.
+- Move a task para o **próximo papel ligado**: `review_gate` (CR), senão `qa_gate` (QA), senão `done`. Sem o bloco
+  `team`, é `qa_gate`, como antes.
 
 ## Garantias
 

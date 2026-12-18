@@ -12,15 +12,22 @@ especializados em contexto isolado e **pontos de parada onde um humano decide**.
 
 ```mermaid
 flowchart LR
-    I([Iniciativa]) --> PO[/factory:po/]
+    I([Iniciativa]) --> DS[/factory:discover/]
+    DS -->|discovery.md| PO[/factory:po/]
+    PO -.->|opcional| UX[/factory:ux/]
+    PO -.->|opcional| AR[/factory:arch/]
     PO -->|Epic + Stories no tracker| DEV[/factory:dev/]
-    DEV -->|código na branch + task em QA| QA[/factory:qa/]
     DEV -.->|MR/PR aberto| CR[/factory:cr/]
+    DEV -->|próximo papel ligado| QA[/factory:qa/]
     CR -->|aprovado| QA
     CR -->|reprovado| DEV
-    QA -->|tudo passou| D([Done])
+    QA -->|tudo passou| OPS[/factory:ops/]
     QA -->|falhas| B([Bugs ligados à task])
+    OPS -->|deploy feito| D([Done])
 ```
+
+Todo papel, exceto o developer, pode ser desligado no bloco `team` do config; a task sempre vai para o próximo
+papel ligado.
 
 ## O que ela resolve
 
@@ -32,7 +39,7 @@ A fábrica troca o pedido solto por um **processo**:
 
 - **Etapas com entrada e saída definidas.** Cada etapa gera um artefato em Markdown (pesquisa, mapa do
   código, blueprint, plano técnico, relatórios) e só avança se esse artefato passar num *gate*.
-- **Um papel por agente.** Pesquisador, arquiteto de blueprint, tech lead, developer, revisor, QA: cada
+- **Um papel por agente.** Entrevistador, pesquisador, UX/UI, arquiteto, tech lead, developer, revisor, QA, DevOps: cada
   um roda no seu próprio contexto, com as ferramentas que o papel precisa e nada mais.
 - **O tracker é parte do fluxo.** Stories nascem no tracker, a task muda de status conforme o trabalho
   anda, comentários registram o que foi feito, bugs de QA viram issues ligadas à task.
@@ -51,6 +58,10 @@ A fábrica troca o pedido solto por um **processo**:
 | [`/factory:dev`](factories/dev.md) | id da task | plano técnico, código na branch, review, build validado e task em QA |
 | [`/factory:qa`](factories/qa.md) | id da task | plano de testes, testes backend e E2E, execução com vídeo e **done** ou **bugs** |
 | [`/factory:cr`](factories/cr.md) | id da task | review e auditoria de segurança dos MRs/PRs, **veredito humano**, comentários e status |
+| [`/factory:discover`](factories/discover.md) | `--project` ou iniciativa | entrevista: a dor, o sucesso, o escopo, os pontos soltos e as **chaves e contas** necessárias, com como conseguir (ligado por padrão) |
+| [`/factory:ux`](factories/ux.md) | iniciativa ou id da task | fluxos, estados de tela e **wireframes** num canvas de design; spec visual com `--ui` (papel opcional) |
+| [`/factory:arch`](factories/arch.md) | iniciativa ou id da task | componentes, contratos, modelo de dados e **ADRs**, com a sua aprovação (papel opcional) |
+| [`/factory:ops`](factories/ops.md) | `setup`, id da task ou `deploy <env>` | pipelines, Stories `ops` e **deploys**, `auto` ou com a sua aprovação por ambiente (papel opcional) |
 
 ## Onde o humano entra
 
@@ -59,7 +70,10 @@ A fábrica automatiza o trabalho repetitivo, não as decisões:
 - **Configuração:** o `/factory:init` sugere, mas só grava o que você confirma.
 - **Dúvida no meio do caminho:** qualquer agente que não tem certeza devolve `BLOCKED` com a pergunta, e o
   orquestrador pergunta a você em vez de chutar.
+- **Discovery:** a entrevista pergunta a você a dor e os critérios de sucesso antes de qualquer planejamento.
+- **Arquitetura:** com `team.architect.approval: human`, o desenho espera o seu OK antes do blueprint.
 - **Code review:** a fábrica CR recomenda, mas quem aprova ou reprova é você, com o motivo.
+- **Deploy:** ambientes marcados como `gated` só recebem deploy depois do seu sim.
 - **Prioridade:** a fábrica PO cria as stories no backlog; ordem de sprint é decisão do time.
 
 ## Próximos passos

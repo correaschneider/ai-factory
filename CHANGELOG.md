@@ -3,6 +3,38 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## 1.7.0 — 2026-12-18
+- **Time configurável (`team`).** Bloco opcional no `factory.config.md` diz quais papéis rodam no projeto: PO,
+  UX/UI, Arquiteto, tech lead, devs, code review, QA, CR e DevOps. Sem o bloco, nada muda. Papel desligado é pulado
+  e nomeado no relatório; comando de papel desligado para. Todo ponto que aciona um papel confere antes se ele está
+  ligado.
+- **Handoff dinâmico:** a task vai para o próximo papel ligado (DEV → CR → QA → DevOps → `done`). Status lógicos
+  novos `ready_to_deploy` e `deployed` (só com DevOps). PO opcional: as tasks podem ir direto para a DEV; tech
+  lead e code review também podem ser desligados.
+- **UX/UI** (`/factory:ux`, worker `po-uxui`): fluxos, estados de tela e wireframes; etapa de UI opcional (tokens,
+  componentes, spec visual). Roda no PO depois do code map (a partir do `standard`, nunca no `lean`), e a DEV chama
+  sozinha quando a task tem tela nova sem wireframe.
+- **Wireframes no PO** quando o UX/UI está desligado (`standard` e `deep`, só com impacto de UI). Triagem ganha
+  "impacto de UI" e "sinal de arquitetura".
+- **Eixo de driver de design** (`drivers/design/`), padrão `claude-artifacts`: Artifacts do claude.ai no canvas de
+  design; sem o conector, cai para `wireframes.md`.
+- **Arquiteto** (`/factory:arch`, agent `arch-architect`, sem `Edit`/`Bash`): componentes, contratos, modelo de
+  dados, integrações, requisitos não funcionais e ADRs. Roda antes do blueprint, com aprovação humana configurável;
+  o tech lead escala para ele (`ESCALATE: architecture:`). Só lista o impacto de infra; quem cria as Stories `ops`
+  é o PO.
+- **DevOps** (`/factory:ops setup | <task> | deploy <env>`, agent `ops-devops`): cria e estende pipelines,
+  implementa Stories `ops` e faz deploy. Deploy `auto` ou `gated` por ambiente, disparado por `qa_done`,
+  `cr_approved` ou à mão. Nunca grava nem imprime segredo. **Eixo de driver de CI** (`drivers/ci/`):
+  `github-actions` e `gitlab-ci`.
+- **Discovery** (`/factory:discover`, ligado por padrão): entrevista o usuário em rodadas curtas sobre a dor,
+  sucesso, escopo, restrições e integrações, esclarece pontos soltos e monta o checklist de chaves, tokens e contas
+  com como conseguir cada um (nunca pede segredo no chat). Modo projeto no `/factory:init` e modo iniciativa antes
+  da triagem do `/factory:po`; pulado quando a iniciativa já está clara. **Muda o comportamento padrão:** desligue
+  com `team.discovery.enabled: false`.
+- `/factory:init` pergunta o time e detecta ferramentas de DevOps e design system; `/factory:start` mostra o time.
+- Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
+- O demo liga UX/UI e Arquiteto no pipeline do PO.
+
 ## 1.6.5 — 2026-12-18
 - O plugin volta para a raiz do repositório: o diretório acompanha a raiz e recusou a 1.6.4, que movia o plugin
   para uma subpasta. Continua sem nenhuma imagem; o site usa o ícone embutido do tema.

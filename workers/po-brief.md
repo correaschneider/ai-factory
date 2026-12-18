@@ -15,7 +15,8 @@ If empty, use `docs/initiatives/{name}/triage.md` as context.
 
 ## STEP 0 — Config
 Read `docs/factory.config.md`. Load `config.{product,stack,docs_map,git}`.
-Read `docs/initiatives/{name}/triage.md` if it exists (existing work and blockers already checked).
+Read `docs/initiatives/{name}/triage.md` if it exists (existing work and blockers already checked), and
+`discovery.md` when the prompt carries `Discovery: …` (the pain and success come from it; do not re-ask).
 
 ## 1. Understand the pain (≤ 5 lines in the output)
 Who is affected, what goes wrong or what is unwanted today, and the decision being asked for.

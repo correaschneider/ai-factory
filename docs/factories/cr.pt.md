@@ -79,7 +79,9 @@ escrevendo o motivo. Sem resposta explícita, nada acontece.
 1. **Em cada MR:** o review completo, com o veredito e o seu motivo.
 2. **Na task:** o resumo (MRs revisados e pulados, veredito, motivo, próximas ações).
 3. **Status:**
-    - aprovado → `review_approved` (e a label `approved`, se configurada): **avança**;
+    - aprovado → `review_approved` (e a label `approved`, se configurada): **avança**. Com o bloco `team`, vai para o
+      próximo papel ligado (`qa_gate`, `ready_to_deploy` ou `done`), e os ambientes com `trigger: cr_approved` recebem
+      deploy (os `gated` depois do seu sim);
     - reprovado → `review_returned`: **volta** para o desenvolvimento.
 
 ## Config que ela exige

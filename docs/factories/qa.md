@@ -80,11 +80,13 @@ Reads routes, guards, templates and components before writing and builds a **tab
    *slow motion* and the resolution from the config.
 6. **Collects** videos, screenshots and results in `docs/initiatives/<name>/evidence/<date-time>/`.
 7. **Reports:**
-    - **everything passed:** comments the report, moves to **`done`** and applies the `approved` label;
+    - **everything passed:** comments the report, moves to **`done`** (or **`ready_to_deploy`** when DevOps is on) and
+      applies the `approved` label; environments with `trigger: qa_done` then deploy (`gated` ones after your yes);
     - **there was a failure:** opens **one bug per failed test**, linked to the task (not to the epic), and comments the summary. The
       task stays in `in_qa`.
 
-The report (`qa-report-<task>.md`) has a table per scenario and timing metrics.
+The report (`qa-report-<task>.md`) has a table per scenario and timing metrics. When the initiative has a `ux.md`,
+every screen state it lists (empty, loading, error, no permission) becomes at least one E2E scenario.
 
 ## Config it requires
 
