@@ -90,4 +90,4 @@ access (MCP, CLI or API) and be able to represent `qa_gate` and `in_qa` distinct
 through a label.
 
 The existing drivers in
-[`drivers/`](https://github.com/correaschneider/ai-factory/tree/main/plugins/factory/drivers) serve as a model.
+[`drivers/`](https://github.com/correaschneider/ai-factory/tree/main/drivers) serve as a model.
