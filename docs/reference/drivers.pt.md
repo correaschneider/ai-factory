@@ -101,4 +101,4 @@ programático (MCP, CLI ou API) e conseguir representar `qa_gate` e `in_qa` de f
 por uma label.
 
 Os drivers existentes em
-[`drivers/`](https://github.com/correaschneider/ai-factory/tree/main/drivers) servem de modelo.
+[`drivers/`](https://github.com/correaschneider/ai-factory/tree/main/plugins/factory/drivers) servem de modelo.

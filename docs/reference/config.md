@@ -159,7 +159,7 @@ models:                               # optional
 
 Optional. Declares which roles the factory may run in the project. Absent → the defaults
 (Discovery, PO, tech lead, developers, code review, QA and CR on; UX/UI, Architect and DevOps off). Full rules in
-[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
+[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/plugins/factory/CONTRACT.md) → "Team".
 
 ```yaml
 team:

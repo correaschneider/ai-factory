@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "factory",
-      "source": "./",
+      "source": "./plugins/factory",
       "description": "Config-driven agent factories: PO, DEV, QA and CR, with tracker, code host and E2E drivers.",
       "version": "1.7.0"
     }
