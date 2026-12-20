@@ -1,5 +1,7 @@
 # /factory:ops
 
+<span class="fx-opt">optional role · off by default</span>
+
 Optional role **DevOps** (`team.devops.enabled: true` + the `devops` block): creates and runs pipelines and deploys.
 Tools are configurable: the CI driver (`github-actions`, `gitlab-ci`) does the real calls.
 

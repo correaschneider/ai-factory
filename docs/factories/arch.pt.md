@@ -1,5 +1,7 @@
 # /factory:arch
 
+<span class="fx-opt">papel opcional · desligado por padrão</span>
+
 Papel opcional **Arquiteto** (`team.architect.enabled: true`): componentes, contratos, modelo de dados, integrações,
 requisitos não funcionais e **ADRs**. Não escreve código e não cria tasks.
 

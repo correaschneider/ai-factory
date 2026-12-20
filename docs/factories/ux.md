@@ -1,5 +1,7 @@
 # /factory:ux
 
+<span class="fx-opt">optional role · off by default</span>
+
 Optional role **UX/UI** (`team.ux_ui.enabled: true`). **UX** draws flows, screens, states and low-fi wireframes;
 **UI** (optional, `team.ux_ui.ui`) adds the visual spec: tokens, components and frames per screen.
 

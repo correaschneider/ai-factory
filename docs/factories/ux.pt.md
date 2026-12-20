@@ -1,5 +1,7 @@
 # /factory:ux
 
+<span class="fx-opt">papel opcional · desligado por padrão</span>
+
 Papel opcional **UX/UI** (`team.ux_ui.enabled: true`). O **UX** desenha fluxos, telas, estados e wireframes low-fi;
 o **UI** (opcional, `team.ux_ui.ui`) acrescenta a spec visual: tokens, componentes e pranchas por tela.
 

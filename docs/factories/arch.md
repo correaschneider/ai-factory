@@ -1,5 +1,7 @@
 # /factory:arch
 
+<span class="fx-opt">optional role · off by default</span>
+
 Optional role **Architect** (`team.architect.enabled: true`): components, contracts, data model, integrations,
 non-functional requirements and **ADRs**. It never writes code and never creates tasks.
 

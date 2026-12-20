@@ -1,5 +1,7 @@
 # /factory:ops
 
+<span class="fx-opt">papel opcional · desligado por padrão</span>
+
 Papel opcional **DevOps** (`team.devops.enabled: true` + o bloco `devops`): cria e executa pipelines e faz deploy.
 As ferramentas são configuráveis: o driver de CI (`github-actions`, `gitlab-ci`) faz as chamadas reais.
 

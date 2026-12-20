@@ -4,6 +4,9 @@ Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTR
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
 ## 1.7.0 — 2026-12-18
+- **Site com visual novo** (spec do UI em `/factory:ux --ui`): azul-acinzentado com âmbar, Space Grotesk nos
+  títulos, Inter e JetBrains Mono; Início com hero, "Primeiros 5 minutos", fluxo em blocos (lista vertical no
+  celular), cartões e pontos de decisão; selo "opcional" nos papéis desligados por padrão. Só CSS, sem imagens.
 - **Time configurável (`team`).** Bloco opcional no `factory.config.md` diz quais papéis rodam no projeto: PO,
   UX/UI, Arquiteto, tech lead, devs, code review, QA, CR e DevOps. Sem o bloco, nada muda. Papel desligado é pulado
   e nomeado no relatório; comando de papel desligado para. Todo ponto que aciona um papel confere antes se ele está
