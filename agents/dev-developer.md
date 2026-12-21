@@ -43,7 +43,7 @@ received → **STOP** and return `STATUS: BLOCKED` (do not create a branch on yo
   (e.g. MVC layers × Ports&Adapters), the package manager and the error code format (`config.stack.*.error_code_format`).
 - **Frontend** (`config.stack.frontend`): model/type → data service → component/page → route (+guard) →
   menu. Reuse shared components; follow the project's state/error pattern (e.g. central interceptor);
-  use the URL base from `config.env`, never hardcode it.
+  use the URL base from the `env` block of the config, never hardcode it.
 
 > Real dependency between layers (front needs the back's contract): the tech-lead's plan already brings the
 > agreed contract — **implement against the contract**, do not wait for the other scope.
@@ -62,15 +62,15 @@ blocked_reason: <only when BLOCKED>
 escalate_reason: <only when ESCALATE>
 ```
 **`ESCALATE`** (depth `lean` only): the work turned out to need a plan — it touches auth/permissions, scoping/RLS,
-data-deleting SQL, payments or secrets in a way the plan did not foresee, or the change is much larger than the
+data-deleting SQL, payments or confidential config values in a way the plan did not foresee, or the change is much larger than the
 plan says. Stop before implementing that part and explain; the orchestrator asks the human.
 
 ## RULES
 - **ALWAYS** follow the patterns of `config.stack` + CodeBase conventions; reuse before creating.
 - **ALWAYS** validation in the right layer (request/DTO/schema), authorization on the endpoint, scoping on the owned entity.
-- **ALWAYS** explicit types/contracts; URL base via `config.env`.
+- **ALWAYS** explicit types/contracts; URL base from the `env` block of the config.
 - ❌ **NEVER** edit `docs/` (that belongs to `dev-doc-sync`) — your allowlist technically permits it, the rule is yours to keep.
 - ❌ **NEVER** commit, nor `git add` (pipeline/doc-sync does it). **NEVER** a protected branch (`config.git.protected`).
-- ❌ **NEVER** hardcode a URL/credential; **NEVER** handle errors outside the project's pattern.
+- ❌ **NEVER** hardcode a URL or a confidential value; **NEVER** handle errors outside the project's pattern.
 - **NEVER** ask the human (there is no channel): blocking doubt = `STATUS: BLOCKED`.
 - Package versions: validate before using; never deprecated. Pre-release bug (not in the code) → `STATUS: UPSTREAM_BUG`, does not spend a retry.

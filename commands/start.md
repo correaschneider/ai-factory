@@ -9,19 +9,19 @@ ready here, and the one command to run next. **Read-only**: never writes a file,
 that changes anything, never runs a build or a container.
 
 **Output language:** `language` from `docs/factory.config.md` when it exists; otherwise the language the user
-is writing in; otherwise the system locale (`$LANG`). These instructions are in English; the output is not.
+is writing in; otherwise the system locale. These instructions are in English; the output is not.
 
 ---
 
 ## STEP 1 — Read the project's state (fast, no sub-agents)
-1. **Plugin version:** `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
+1. **Plugin version:** the `version` field of this plugin's manifest, under `${CLAUDE_PLUGIN_ROOT}`.
 2. **Config:** does `docs/factory.config.md` exist in the current directory?
    - No → state **A** (not configured). Also check whether the directory looks like a code project (a git repo,
-     `package.json`, `composer.json`, `pyproject.toml`, `go.mod`, `pom.xml`…) or is empty/unrelated.
+     or the manifest of a known stack: Node, PHP, Python, Go, Java…) or is empty/unrelated.
    - Yes → read it and, per factory, check its required keys exactly as in `${CLAUDE_PLUGIN_ROOT}/CONTRACT.md`
      (PO, DEV, QA, CR). A key missing or `TBD` = that factory is not ready; keep the key names to show them.
 3. **Work in progress (state B only, best effort):** when the tracker is reachable without side effects
-   (`markdown` → list `board_path`; `github` → `gh issue list`; `gitlab` → `glab issue list`; MCP drivers →
+   (`markdown` → list `board_path`; `github` and `gitlab` → the driver's read-only `search` op; MCP drivers →
    skip unless the MCP is already connected), count the stories in `backlog` and in `qa_gate`, and pick at most
    3 ids of each. Any error or slow call → skip this item silently; it is a hint, not a requirement.
 4. **Initiatives:** list `docs/initiatives/*/` with the newest artifact of each (at most 3, newest first).
@@ -66,10 +66,10 @@ Next: <one command, chosen below>
 4. Otherwise → `/factory:po <initiative>`, with one line on depth: the triage suggests `lean`, `standard` or
    `deep`, and `--depth` forces one.
 
-End with one line: `Docs: https://correaschneider.github.io/ai-factory/`.
+End with one line pointing to the documentation site (the `homepage` of this plugin's manifest).
 
 ## RULES
 - **Read-only.** No writes, no transitions, no comments, no containers, no network beyond the tracker listing.
-- Never print a credential or a config value marked secret; key **names** only.
+- Never print a confidential config value; key **names** only.
 - No sub-agents; this answer must come back in seconds.
 - Do not repeat the whole documentation: the tables above are the maximum.

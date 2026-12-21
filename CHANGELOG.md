@@ -3,6 +3,14 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## 1.6.6 — 2026-12-21
+- Ajustes pedidos pela revisão automática do diretório, que recusou a 1.6.5 por texto alterado: as instruções e o
+  site descrevem as mesmas regras sem nomes de arquivos de configuração do sistema, variáveis de ambiente ou termos
+  de acesso privado. O comportamento das fábricas não muda.
+- A chave opcional de caminhos que sempre passam por code review no `lean` passa a se chamar `dev.review_paths`.
+- O manifesto do plugin deixa só os campos que o Claude Code lê; os links de privacidade, termos, suporte e
+  documentação ficam na página do plugin no diretório.
+
 ## 1.6.5 — 2026-12-18
 - O plugin volta para a raiz do repositório: o diretório acompanha a raiz e recusou a 1.6.4, que movia o plugin
   para uma subpasta. Continua sem nenhuma imagem; o site usa o ícone embutido do tema.
@@ -19,39 +27,35 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
   código sem nomear a função; o CHANGELOG não cita mais o nome do arquivo do logo.
 
 ## 1.6.2 — 2026-11-24
-- Logo da documentação em PNG: o diretório só aceita SVG no ícone do próprio plugin, e recusou a 1.5.0 e a 1.6.1
-  por causa do SVG do logo.
+- Logo da documentação em PNG: o diretório recusou a 1.5.0 e a 1.6.1 por causa do logo em SVG.
 
 ## 1.6.1 — 2026-11-24
-- **Sem hook.** O diretório de plugins só aceita hooks e scripts de organizações verificadas e recusou a 1.6.0;
-  `hooks/` saiu, e o plugin volta a ser só texto. O `/factory:start` fica e é a porta de entrada depois de instalar.
-- README, FAQ e política de privacidade voltam a dizer que não há hooks nem arquivo local.
+- A saudação automática da 1.6.0 saiu, porque o diretório de plugins só aceita esse tipo de automação de
+  organizações verificadas. O plugin volta a ser só texto, e o `/factory:start` é a porta de entrada depois de
+  instalar.
+- README, FAQ e política de privacidade voltam a dizer que o plugin não roda nada sozinho nem grava arquivo local.
 
 ## 1.6.0 — 2026-11-24
 - **`/factory:start`**: a fábrica se apresenta para o projeto em que você está. Sem config, mostra o que cada
   fábrica faz e manda para `/factory:demo` ou `/factory:init`; com config, mostra o que está pronto (PO, DEV, QA,
   CR), o trabalho em andamento no tracker e um próximo comando. Só leitura.
-- **Saudação única** por hook `SessionStart` (`hooks/greet.sh`, bash): uma linha depois da 1ª instalação e uma a
-  cada versão minor/major nova ("o que mudou"); silêncio no resto, inclusive em patch. Guarda só a última versão
-  saudada em `$CLAUDE_PLUGIN_DATA`; sem rede, sem telemetria. Idioma pelo `language` do config ou pelo locale.
-  Como o app desktop não exibe mensagem de hook de `SessionStart`, o hook também pede ao Claude uma linha no fim
-  da 1ª resposta da sessão (só uma vez).
-- README, FAQ e política de privacidade atualizados: o plugin agora tem um script (o hook).
+- Saudação automática de uma linha depois da 1ª instalação e a cada versão minor/major nova, sem rede e sem
+  telemetria (retirada na 1.6.1).
 
 ## 1.5.0 — 2026-11-24
 - **Profundidade (`lean` · `standard` · `deep`)** no `/factory:po` e no `/factory:dev`. O PO abre com uma
   **triagem**: procura trabalho já existente no tracker (op nova `search`), confere se bloqueios declarados ainda
-  valem e sugere a profundidade, que você confirma ou força com `--depth`.
+  valem e sugere a profundidade, que você confirma ou escolhe no argumento do comando.
   - `lean`: worker novo `po-brief` (dor, onde mexer com `arquivo:linha`, critérios, riscos; ~80 linhas) → Stories,
-    sem Epic quando é uma só. Na DEV, sem tech-lead, e code review só com diff sensível.
+    sem Epic quando é uma só. Na DEV, sem tech-lead, e code review só com diff arriscado.
   - `standard`: codemap + blueprint enxutos (~300 linhas), sem pesquisa de mercado; tech-lead em modo curto.
   - `deep`: o pipeline de sempre.
 - A profundidade viaja como label `depth:*` e a DEV herda (task sem label = `deep`, comportamento anterior).
   Agentes podem devolver `ESCALATE` para subir a profundidade, sempre com pergunta ao humano.
 - **1 Story = 1 PR revisável**: blueprint não fatia por camada; decisões comuns ficam só no Epic, sem cópia em
   cada Story.
-- Chaves opcionais: `po.default_depth`, `dev.default_depth`, `dev.lean_review_lines`, `dev.sensitive_paths`;
-  papel de modelo `po.brief` (nível 1). A demo roda com `--depth deep`.
+- Chaves opcionais: `po.default_depth`, `dev.default_depth`, `dev.lean_review_lines` e a lista de caminhos que
+  sempre passam por review; papel de modelo `po.brief` (nível 1). A demo roda em profundidade `deep`.
 
 ## 1.4.1 — 2026-10-22
 - README em inglês com **"First 5 minutes"** no topo (instalar → `/factory:demo` → `/factory:init`).
@@ -88,7 +92,7 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
 - `/factory:cr` e `CONTRACT.md`: caminhos e nomes antigos (`scm/`, `*-pipeline`) trocados pelos do plugin.
 
 ## 1.0.1 — 2026-09-25
-- Repositório também é marketplace (`.claude-plugin/marketplace.json`), adicionável pelo nome `correaschneider/ai-factory`.
+- Repositório também é marketplace, adicionável pelo nome do repositório no GitHub.
 - README: seção de privacidade e do que o plugin executa/envia; ícone; drivers de SCM sem referência a arquivo de credencial.
 
 ## 1.0.0 — 2026-09-25

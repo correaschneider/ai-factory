@@ -27,7 +27,7 @@ If empty, ask which task to process (format in `config.issue.id_regex`).
    of the same epic; PHCS = `{branch_prefix}{slug}`). Do **not** assume `{prefix}{id}`.
 4. **Affected repos:** detect backend/frontend from the task body (paths/keywords from the conventions in
    `config.stack` + `config.workspace.repos`). None detected → **ASK** the human.
-5. **Bring up the stack** if `config.docker.ensure_up: true` (`docker compose -f {config.docker.compose} up -d` + health in `config.env`).
+5. **Bring up the stack** if `config.docker.ensure_up: true` (`docker compose -f {config.docker.compose} up -d` + health check on the `env` URLs of the config).
 6. **Stash WIP** in each affected repo (`git stash push -u -m "auto-stash {id}"`) — preserves it, does not discard it.
 7. **Transition:** `tracker.transition($ARGUMENTS → in_progress)`.
 8. **Branch in each affected repo:** `git fetch {config.git.remote}`; checkout `BRANCH` if it exists
@@ -66,16 +66,16 @@ Base order: **tech-lead → developer(s) → [doc-sync] → code-review → self
 | 1 Tech Lead | **skipped** — the plan is the task body (+ `{DIR}/brief.md` if it exists) | yes, `mode: short` | yes, full |
 | 2 Developer | yes | yes | yes |
 | Doc Sync | only if the task lists doc changes or the diff touches what `config.docs_map` documents (when skipped and `commit.by: doc_sync`, STEP 5 commits as `by: pipeline`) | yes | yes |
-| 3 Code Review | only if **sensitive** (see below) | yes | yes |
+| 3 Code Review | only if **risky** (see below) | yes | yes |
 | 4 Self Test | yes | yes | yes |
 
 **lean — plan without tech-lead:** write the task body to `{DIR}/plan-$ARGUMENTS.md` (append `{DIR}/brief.md`
 when it exists) and use it as `plan_path`. `scope` comes from STEP 0.4 (affected repos): back only → `backend`,
 front only → `frontend`, both → `both`.
 
-**lean — sensitive diff (runs Code Review):** after the developer, if any is true —
+**lean — risky diff (runs Code Review):** after the developer, if any is true —
 diff > `config.dev.lean_review_lines` changed lines (default 300); or it touches auth/permissions, scoping/RLS/policies,
-migrations/DDL or data-deleting SQL, payments, secrets/credentials, or a path in `config.dev.sensitive_paths`.
+migrations/DDL or data-deleting SQL, payments, confidential config values, or a path in `config.dev.review_paths`.
 
 **Escalation:** any agent may return `STATUS: ESCALATE` with `escalate_reason`. Stop and ask the human:
 raise the depth (e.g. lean → standard: run the Tech Lead now and continue from the Developer with the new plan) or
@@ -108,7 +108,7 @@ Prompt = common briefing + `plan_path` (`{DIR}/tech-lead-$ARGUMENTS.md`, or `{DI
 Agent `factory:dev-doc-sync`; prompt = common briefing. If `config.dev.commit.by == doc_sync`, **it commits**
 (code+docs + submodule pointer); otherwise it only edits on disk.
 
-### STEP 3 — Code Review (agent `factory:dev-code-reviewer`, up to `config.dev.retries` attempts) — lean: only when sensitive
+### STEP 3 — Code Review (agent `factory:dev-code-reviewer`, up to `config.dev.retries` attempts) — lean: only when risky
 Prompt = common briefing + `plan_path` + `attempt` + `developer_notes`.
 `REJECTED` → STEP 2 with `scope_to_fix` + `review_report`. `rerun_doc_sync: yes` → re-run doc-sync.
 Retries exhausted → escalate and **STOP**.

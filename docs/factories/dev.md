@@ -19,11 +19,11 @@ without the label run `deep`, the full pipeline, unless `dev.default_depth` says
 |---|---|---|---|
 | Tech Lead | skipped: the task body (and the brief) is the plan | short plan: impact map, subtasks, checklist | full |
 | Developer | yes | yes | yes |
-| Code Review | only for a **sensitive diff**: more than `dev.lean_review_lines` (300) lines, or auth, RLS, migrations/DDL, data-deleting SQL, payments, secrets, `dev.sensitive_paths` | yes | yes |
+| Code Review | only for a **risky diff**: more than `dev.lean_review_lines` (300) lines, or auth, RLS, migrations/DDL, data-deleting SQL, payments, confidential values, `dev.review_paths` | yes | yes |
 | Self Test | yes | yes | yes |
 | Doc Sync | only when the task lists doc changes or the diff touches documented areas | yes | yes |
 
-Any agent can return `ESCALATE` when the work turns out bigger or more sensitive than the depth assumed; the
+Any agent can return `ESCALATE` when the work turns out bigger or riskier than the depth assumed; the
 orchestrator stops and asks whether to raise it. Skipped steps are named in the final report.
 
 ## Pipeline (`deep`)

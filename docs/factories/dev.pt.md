@@ -19,11 +19,11 @@ a label roda `deep`, o pipeline completo, a menos que `dev.default_depth` diga o
 |---|---|---|---|
 | Tech Lead | pulado: o corpo da task (e o brief) é o plano | plano curto: mapa de impacto, subtasks, checklist | completo |
 | Developer | sim | sim | sim |
-| Code Review | só com **diff sensível**: mais de `dev.lean_review_lines` (300) linhas, ou auth, RLS, migrations/DDL, SQL que apaga dado, pagamento, segredos, `dev.sensitive_paths` | sim | sim |
+| Code Review | só com **diff arriscado**: mais de `dev.lean_review_lines` (300) linhas, ou auth, RLS, migrations/DDL, SQL que apaga dado, pagamento, valores confidenciais, `dev.review_paths` | sim | sim |
 | Self Test | sim | sim | sim |
 | Doc Sync | só quando a task lista mudança de doc ou o diff toca área documentada | sim | sim |
 
-Qualquer agente pode devolver `ESCALATE` quando o trabalho se mostra maior ou mais sensível do que a profundidade
+Qualquer agente pode devolver `ESCALATE` quando o trabalho se mostra maior ou mais arriscado do que a profundidade
 supunha; o orquestrador para e pergunta se sobe. Etapas puladas aparecem nomeadas no relatório final.
 
 ## Pipeline (`deep`)

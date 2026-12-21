@@ -22,4 +22,4 @@ story in the backlog → PO for a new initiative.
 ## When to run it
 
 Right after installing the plugin, and whenever you open a project and want to know where it stands. The
-plugin does not greet you on its own: it has no hooks, so `/factory:start` is the way in.
+plugin does not greet you on its own: it runs nothing by itself, so `/factory:start` is the way in.

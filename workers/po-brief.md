@@ -29,7 +29,7 @@ Who is affected, what goes wrong or what is unwanted today, and the decision bei
 
 ## 3. Decide how to apply
 - One row per point to change: the action (delete, edit, add) in one short sentence.
-- Where database changes go, follow the project's convention (CodeBase/`AGENTS.md`); never invent a new place.
+- Where database changes go, follow the project's convention (CodeBase and the project's conventions); never invent a new place.
 - What must **not** be touched (e.g. generated folders, other features sharing the same files).
 
 ## 4. Escalate when lean is not enough

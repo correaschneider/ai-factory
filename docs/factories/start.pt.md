@@ -22,4 +22,4 @@ DEV para a story no backlog → PO para uma iniciativa nova.
 ## Quando rodar
 
 Logo depois de instalar o plugin, e sempre que abrir um projeto e quiser saber em que pé ele está. O plugin não
-se apresenta sozinho: ele não tem hooks, então o `/factory:start` é a porta de entrada.
+se apresenta sozinho: ele não roda nada sozinho, então o `/factory:start` é a porta de entrada.

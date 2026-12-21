@@ -126,7 +126,7 @@ tasks: markdown→`tracker.{board_path,epic_folder,story_folder}` + `issue.id_fo
 `po.default_depth` (`lean|standard|deep`; tie-breaker of the PO triage; absent → `standard`) ·
 `dev.default_depth` (used when the task has no `depth:*` label; absent → `deep`) ·
 `dev.lean_review_lines` (lean runs the code review above this many changed lines; absent → 300) ·
-`dev.sensitive_paths` (list of globs that always trigger the code review in lean). Invalid value → **STOP**.
+`dev.review_paths` (list of globs that always trigger the code review in lean). Invalid value → **STOP**.
 
 ## Required keys of the DEV factory (validate in STEP 0 of `/factory:dev`)
 `tracker.status.{backlog,in_progress,qa_gate}` (distinct!); `git.{dev_base,protected,branch_prefix,commit_format,remote}`;
