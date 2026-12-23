@@ -1,17 +1,13 @@
 {
   "name": "factory",
-  "version": "1.6.5",
-  "description": "Config-driven agent factories for Claude Code: PO (initiative → stories), DEV (task → code), QA (tests + evidence) and CR (code review), with tracker, code host and E2E drivers. Output in your language (config.language).",
+  "version": "1.7.0",
+  "description": "Config-driven agent factories for Claude Code: PO (initiative → stories), UX/UI, Architect, DEV (task → code), QA (tests + evidence), CR (code review) and DevOps (pipelines + deploy), with a configurable team, with tracker, code host and E2E drivers. Output in your language (config.language).",
   "author": {
     "name": "Pedro Schneider"
   },
   "repository": "https://github.com/correaschneider/ai-factory",
   "license": "MIT",
-  "homepage": "https://correaschneider.github.io/ai-factory/",
-  "privacyPolicyUrl": "https://correaschneider.github.io/ai-factory/privacy/",
-  "documentationUrl": "https://correaschneider.github.io/ai-factory/",
-  "supportUrl": "https://github.com/correaschneider/ai-factory/issues",
-  "termsOfServiceUrl": "https://correaschneider.github.io/ai-factory/terms/",
+  "homepage": "https://correaschneider.github.io/ai-factory-site/",
   "keywords": [
     "agents",
     "sdlc",

@@ -32,8 +32,8 @@ Read `config_path`; load `config.{stack,docs_map,workspace,git,dev}`.
 - Validation in the right layer; **authorization** present on the endpoint; **scoping/RLS** on the owned entity.
 - Correct persistence (naming, keys, indexes, connection/context boundary); async/queue with idempotency when applicable.
 - Error handling in the project's pattern (status/error code `config.stack.*.error_code_format`; no handling outside the pattern).
-- Frontend: correct contracts/types; URL base via `config.env`; reuse of shared components.
-- No hardcoded secret/credential; no protected branch; no commit made by the developer.
+- Frontend: correct contracts/types; URL base from the `env` block of the config; reuse of shared components.
+- No hardcoded confidential value; no protected branch; no commit made by the developer.
 
 ### 🟡 Important (suggests a fix)
 - Does not duplicate what already exists (cross-check with `config.docs_map.codebase`); follows the REST/area pattern; uses existing directives/pipes/helpers; lint/style would pass.

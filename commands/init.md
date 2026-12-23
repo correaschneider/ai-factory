@@ -24,6 +24,15 @@ Project path. Empty → use the **cwd**. The config is always written to `<targe
 
 ---
 
+## STEP 0.5 — Discovery, project mode (ask first)
+Discovery is **on by default**. Unless the config already sets `team.discovery.enabled: false`, say in one line
+"Before configuring, I'll interview you about the product and list the keys and accounts the factory will need
+(about 5 minutes); say skip to go straight to the config." Not skipped → read and follow `${CLAUDE_PLUGIN_ROOT}/workers/discovery.md` in
+**project** mode (you run it; it needs the human), after STEP 1 detection so it does not ask what the repo answers.
+Its facts become **suggestions** for `product.*` and `team` (confirmed in STEP 2.5/2.6), and its access checklist
+goes into the final report. Skipped → go on (it can run later with `/factory:discover --project`).
+`docs/discovery.md` already exists → read it instead of interviewing again.
+
 ## STEP 1 — Detect the stack (read-only)
 Use `Glob`/`Grep`/`Read` (or an `Explore` sub-agent) on `<target>`. **Infer, don't guess** — without
 clear evidence, mark `TBD`.
@@ -58,6 +67,13 @@ clear evidence, mark `TBD`.
   `git.remote` (default `origin`); `protected` = permanent branches you find (`main`/`master`/`develop`/`dev`/release globs).
 - **Docs/conventions:** find the CodeBase folder (`docs/`, `docs/backend|frontend|shared`) → `docs_map.codebase`;
   conventions (`docs/conventions`) → `docs_map.conventions`.
+- **DevOps tooling** (for the `devops` block): GitHub Actions workflows→`ci.driver: github-actions` · a GitLab CI
+  pipeline→`gitlab-ci` · Jenkins, CircleCI or Bitbucket Pipelines → write the name and warn when there is no
+  `drivers/ci/<name>.md`. Terraform files→`iac: terraform` · a Pulumi project→`pulumi` · a Dockerfile→`container: docker` ·
+  `helm/`/`k8s/` manifests and `deploy`/`release` jobs in the pipelines → candidate environments (`staging`,
+  `production`…). Same evidence rule as the stack: no evidence → leave the block out.
+- **Design system** (for `team.ux_ui.design_system`): `docs/design-system`, a `tokens` file, a Storybook
+  (`.storybook/`) or a UI package in the monorepo → suggestion; none → leave the key out.
 - **Output language** (`language`): infer from the language of the README and of the recent commit messages
   (`git -C <target> log -20 --format=%s`) → a locale tag (e.g. `pt-BR`, `en`). Mixed or no signal → `en`
   as the default. It is always confirmed with the human in STEP 2.5.
@@ -81,6 +97,17 @@ clear evidence, mark `TBD`.
 5. `tracker.labels.approved` is required; the others (`needs_human`, `upstream_bug`, `generated`...) when the flow uses them.
 
 ---
+
+## STEP 2.6 — Team (which roles the project has)
+Ask the human in **one round** (`AskUserQuestion`, multi-select allowed) which roles are on. Show the defaults
+(`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team"): PO, tech lead, developers (backend/frontend as detected), code review,
+QA and CR on; UX/UI, Architect and DevOps off. Follow-ups only for what was turned on:
+- **UX/UI** → also the UI stage? (`ui`) · design driver (default `claude-artifacts`) · design system path.
+- **Architect** → human approval of the design (`approval: human`, recommended) or `auto`.
+- **DevOps** → confirm the CI driver and environments detected in STEP 1; per environment `deploy`
+  (**suggest `gated` for production**, `auto` for the others) and `trigger` (`qa_done`, `cr_approved`, `manual`);
+  the vault **provider** only (never ask for a confidential value).
+All defaults kept → still write the `team` block, so the project sees the switches. Answers not given → defaults.
 
 ## STEP 2.5 — Confirm suggestions (before writing)
 If STEP 1 produced `# suggestion:`/`# weak candidate:` entries, **ask the human in a single round**
@@ -173,7 +200,28 @@ dev:                           # mechanics of the DEV factory
   commit: { by: doc_sync, push: <mr|push> }
   # default_depth: deep        # used when a task has no depth:* label (absent → deep)
   # lean_review_lines: 300     # lean runs the code review above this many changed lines
-  # sensitive_paths: []        # globs that always trigger the code review in lean
+  # review_paths: []         # globs that always trigger the code review in lean
+
+team:                          # which roles run — CONTRACT → "Team" (absent = defaults)
+  discovery:   { enabled: true }   # interview in init and before the PO triage; false turns it off
+  po:          { enabled: true }
+  ux_ui:       { enabled: false }  # on → from_depth, ui, design.driver, design_system
+  architect:   { enabled: false }  # on → from_depth, adr_dir, approval
+  tech_lead:   { enabled: true }
+  devs:        { backend: <bool>, frontend: <bool> }
+  code_review: { enabled: true }
+  qa:          { enabled: true }
+  cr:          { enabled: true }
+  devops:      { enabled: false }  # on → the devops block below is required
+
+# devops:                      # only with team.devops.enabled: true
+#   ci: { driver: <github-actions|gitlab-ci>, pipeline_dir: <path> }
+#   iac: <terraform|pulumi|none>
+#   container: <docker|none>
+#   environments:
+#     staging:    { deploy: auto,  trigger: qa_done }
+#     production: { deploy: gated, trigger: manual, final: true }
+#   vault: { provider: <name> }    # reference only
 
 # models:                      # optional — omitted = plugin defaults (CONTRACT → "Models per role")
 #   default: inherit           # level 1 fable · level 2 opus · level 3 sonnet
@@ -199,6 +247,9 @@ dev:                           # mechanics of the DEV factory
    - **DEV:** `tracker.status.{backlog,in_progress,qa_gate}`, `git.{dev_base,protected,branch_prefix,commit_format,remote}`,
      `workspace.{root,repos}`, `stack.*.build`, `docs_map.codebase`, `dev.*`.
    - **QA:** the `docker`/`evidence`/`tests` keys above (E2E configured? otherwise mark QA as deferred).
+   - Only for roles that are on in `team` (a role that is off needs none of its keys): **UX/UI** → design driver
+     file exists; **Architect** → `adr_dir`; **DevOps** → `devops.ci.driver` (driver file exists), `devops.environments`,
+     `tracker.status.{ready_to_deploy,deployed}`.
 3. **Final report:**
 ```markdown
 ## Init Factory — {project} — {date}
@@ -210,8 +261,12 @@ Config: <target>/docs/factory.config.md  (created|updated)
 | Output language | ✅ <language> |
 | Pending TBDs | <N> → <list of keys> |
 | Suggestions | <N confirmed> written · <M pending> left as `TBD # suggestion` → <key: suggested value> |
+### Access still missing (from discovery)
+- <item — how to get it — where it goes> (names only, never values)
 ### Ready to run
-- PO: <yes | missing X>   · DEV: <yes | missing Y>   · QA: <yes | deferred: missing Z>
+- Team: <roles on> · off: <roles off>
+- PO: <yes | off | missing X>   · DEV: <yes | missing Y>   · QA: <yes | off | deferred: missing Z>
+- UX/UI · Architect · DevOps: <yes | off | missing W>
 ### Next step
 - Fill in the TBDs and run `/factory:po` (or `/factory:dev`) on the project.
 ```

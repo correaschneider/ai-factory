@@ -21,6 +21,10 @@ if present, `error_code_format`), `config.docs_map.codebase`.
 Read `codemap.md` (what exists, gaps, dependencies, risks) and, in `Depth: deep`, `research.md` (MVP, best
 practices). A required one missing → **STOP** ("run po-codemap" / "run po-researcher first").
 In `Depth: standard` there is no research: the scope is the initiative + `triage.md`.
+When the prompt carries `Discovery: …`, its pain, success signal and out-of-scope list are the frame: acceptance
+criteria must prove the success signal, and nothing out of scope gets a feature.
+When the prompt carries `Architecture: …`, read `architecture.md`: its components, contracts and data model are
+**decisions** — detail features inside them, never redesign them (a conflict becomes a question).
 
 ## WHAT MACHINE-READY MEANS
 "Allow registering X" is not enough. Each feature states **exactly** which stack artifacts to create/
@@ -56,8 +60,18 @@ ORM/migrations × entities+schema; jobs/queues × async handlers) — follow `co
 ### Feature 2: … (same format)
 ## Complete Scope (Phase 2+)  — overview, no technical detail
 ## Dependency Map
+## Wireframes  — only with `Wireframes: po` (board link + Screen/Feature/States table)
 ## Complexity Estimate  | Feature | Backend | Frontend | Data | Total |  (S/M/L)
 ```
+
+## Wireframes (only when the prompt carries `Wireframes: po`)
+UX/UI is off, so the PO draws **low-fi** wireframes. Load `{plugin}/drivers/design/{Design driver}.md` (file missing →
+`STATUS: BLOCKED`). `create_board` → one `add_frame` per screen the MVP features touch, with the states each one needs
+(empty, loading, error, success, per persona when it changes) → `link_board`. Add a **"Wireframes"** section after the
+features: board link + a table `| Screen | Feature | States |`. In each feature's Frontend part, name the frame.
+Wireframes show structure and flow, not visual design. Without `Wireframes: po`, write no wireframes.
+When the prompt carries `UX: docs/initiatives/{name}/ux.md`, read it and reference its screens and board instead
+of redrawing them.
 
 ## Depth
 - `deep` → the full output above.

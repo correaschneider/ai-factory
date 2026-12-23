@@ -17,6 +17,8 @@ artifact in `docs/initiatives/<x>/`.
 
 ## STEP 0 — Load and validate config (MANDATORY)
 1. Read `docs/factory.config.md`. Missing → **STOP** ("Run `/factory:init`").
+   **Team:** resolve `TEAM` (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md` → "Team resolution"). `on(po)` false → **STOP**
+   ("the PO role is off in `team.po.enabled`; create the task in the tracker and run `/factory:dev`").
 2. Validate the **PO factory keys** (`${CLAUDE_PLUGIN_ROOT}/CONTRACT.md`): `product.{domain,personas}`, `docs_map.codebase`,
    `stack.{backend,frontend}`, and the tracker authoring keys (markdown→`tracker.{board_path,epic_folder,story_folder}`+`issue.id_format`; gitlab→`tracker.project_path`; github→`tracker.repo`). Missing/`TBD` → **STOP** saying which one.
 3. Load the bindings (never a hardcoded value). Load `${CLAUDE_PLUGIN_ROOT}/drivers/trackers/{config.tracker.driver}.md`.
@@ -33,6 +35,14 @@ role" (arg `--model role=value` → `config.models.<role>` → `config.models.de
 pass it in the `model` parameter of **every** worker launch. Value outside `fable|opus|sonnet|haiku|inherit` → **STOP**.
 
 ---
+
+## STEP 0.5 — Discovery (only when `on(discovery)`)
+`docs/initiatives/{name}/discovery.md` already exists → read it and go on. Otherwise, when `team.discovery.skip_when_clear`
+is true and the initiative text already states the pain, the success signal and the scope → skip and name it.
+Else run the interview yourself (it needs the human): read and follow `${CLAUDE_PLUGIN_ROOT}/workers/discovery.md`
+in **initiative** mode. **Gate:** `discovery.md` with pain, success, scope and access checklist. Missing access is
+**reported**, not blocking, unless the human says to wait. The triage and every worker prompt then carry
+` | Discovery: docs/initiatives/{name}/discovery.md`.
 
 ## STEP 1 — Triage (you do it, no sub-agent; cheap and fast)
 Goal: decide the **depth** and catch work that already exists. Spend minutes, not a research pass.
@@ -59,12 +69,22 @@ Read the initiative and skim the CodeBase index (`config.docs_map.codebase`) —
 Ties → `config.po.default_depth` (absent → `standard`). Business decisions that are still open (a KPI formula, a
 process rule) do **not** raise the depth by themselves: they become questions in the brief/blueprint.
 
+### 1c-bis. UI impact
+Classify `UI_IMPACT`: `none` (no screen changes) · `flow` (new screen, new step or changed navigation) ·
+`visual` (new look: components, layout, visual identity). It decides who draws wireframes (CONTRACT → "Team" →
+"Wireframes — who draws them"). Record it in `triage.md` and show it in 1d.
+
+### 1c-ter. Architecture signal
+`ARCH_SIGNAL` = yes when the initiative adds a service/component, a data store, an external integration, changes a
+public contract or an existing data model; else no. Record it in `triage.md`.
+
 ### 1d. Confirm with the human (one message)
 ```
 Triage — {initiative}
 Existing work: <#ref title (status) — covers all|part|none> … | none found
 Stale blockers: <#ref "blocked by X" — X already in {base}> | none
 Suggested depth: lean|standard|deep — <2-3 reasons from the table>
+UI impact: none|flow|visual · Architecture signal: yes|no
 Options: [proceed with <depth>] [use another depth] [continue the existing #ref instead] [cancel]
 ```
 - `--depth` given → skip the depth question, but **still report** 1a/1b findings and stop if work already exists.
@@ -77,13 +97,24 @@ Options: [proceed with <depth>] [use another depth] [continue the existing #ref 
 
 ## STEP 2 — Pipeline by depth (each step = sub-agent via Task, isolated context)
 Apply the **gate** after each step: validate the expected artifact; failed → **STOP** and report.
-Every worker prompt line carries ` | Depth: {DEPTH}`.
+Every worker prompt line carries ` | Depth: {DEPTH} | UI impact: {UI_IMPACT}`.
+
+**Wireframes when UX/UI is off:** `DEPTH` in `standard|deep`, `UI_IMPACT ≠ none` and `on(ux_ui)` false → the
+Blueprint prompt also carries ` | Wireframes: po | Design driver: {team.ux_ui.design.driver}` and the gate checks the
+wireframes section. `lean` → never wireframes.
 
 | DEPTH | Steps | Artifacts in `docs/initiatives/{name}/` |
 |---|---|---|
 | **lean** | Brief → Tasks | `brief.md` (≤ ~80 lines) |
-| **standard** | Code Map → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) |
-| **deep** | Researcher → Code Map → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` |
+| **standard** | Code Map → [UX/UI] → [Architect] → Blueprint → Tasks | `codemap.md` + `blueprint.md` (≤ ~300 lines together) [+ `ux.md`] |
+| **deep** | Researcher → Code Map → [UX/UI] → [Architect] → Blueprint → Tasks | `research.md` + `codemap.md` + `blueprint.md` [+ `ux.md`, `ui.md`] |
+
+`[Architect]` runs **after UX/UI and before the Blueprint**, only when `on(architect)` and (`DEPTH` ≥
+`team.architect.from_depth` or `ARCH_SIGNAL` = yes) — in `lean` too when the signal is yes (it then goes before Tasks;
+the brief references it). Otherwise it is skipped and named.
+
+`[UX/UI]` runs only when `on(ux_ui)`, `DEPTH` ≥ `team.ux_ui.from_depth` and `UI_IMPACT ≠ none`; otherwise it is
+skipped and named in the final report.
 
 ### Brief (lean only) → `brief.md`
 ```
@@ -104,11 +135,27 @@ Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-codemap.md`. Initiative: $ARGU
 ```
 **Gate:** mapped what already exists (via `config.docs_map.codebase`) + gaps + dependencies + risks.
 
+### UX/UI (standard, deep — only when on) → `ux.md` [+ `ui.md`]
+```
+Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-uxui.md`. Initiative: $ARGUMENTS | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: docs/initiatives/{name}/ | Depth: {DEPTH} | UI impact: {UI_IMPACT} | Stage: {ux+ui when team.ux_ui.ui and UI_IMPACT = visual, else ux} | Design driver: {team.ux_ui.design.driver}
+```
+**Gate:** `ux.md` with flows, screens, states and the board link (+ `ui.md` when the stage had UI). The Blueprint
+prompt then carries ` | UX: docs/initiatives/{name}/ux.md` and **not** `Wireframes: po` (UX/UI owns the wireframes).
+
+### Architect (only when on — see above) → `architecture.md` + ADRs
+Agent `factory:arch-architect` (own context). Prompt: `Initiative: $ARGUMENTS | Config: docs/factory.config.md | Folder: docs/initiatives/{name}/ | Depth: {DEPTH} | Reason: <depth|triage signal: …>`.
+**Gate:** `architecture.md` with design, decisions and "Infra impact"; ADR files exist.
+**Approval** (`team.architect.approval`): `human` → show the decisions and open questions and ask **Approve / Ask for
+changes** (changes → re-run, max 2 rounds); the pipeline does **not** continue to the Blueprint without it. On approval,
+ADRs `proposed` → `accepted`. `auto` → accepted, named in the report.
+The Blueprint prompt then carries ` | Architecture: docs/initiatives/{name}/architecture.md`.
+
 ### Blueprint (standard, deep) → `blueprint.md`
 ```
 Read and follow `${CLAUDE_PLUGIN_ROOT}/workers/po-blueprint.md`. Initiative: $ARGUMENTS | Config: docs/factory.config.md | Plugin: ${CLAUDE_PLUGIN_ROOT} | Folder: docs/initiatives/{name}/ | Depth: {DEPTH}
 ```
 **Gate:** every feature has backend + frontend + error handling + testable acceptance criteria + complexity;
+with `Wireframes: po` → a "Wireframes" section with the board link (or `wireframes.md` on fallback) and one frame per screen;
 `standard` → also within the size cap.
 
 ### Tasks (all depths) → Stories (+ Epic) in the tracker
@@ -150,3 +197,4 @@ Depth: {DEPTH} ({suggested|forced}) · Triage: docs/initiatives/{name}/triage.md
 - All intermediates in `docs/initiatives/{name}/` (traceability).
 - Stories **are born in the tracker backlog** (markdown: `story_folder`; gitlab/github: open issue) — promoting them is the DEV factory's job.
 - The factory **creates and organizes, it does not prioritize** the Sprint (human decision).
+- **Check `team` before calling a role** (UX/UI, Architect); a role that is off is skipped and named, never called.

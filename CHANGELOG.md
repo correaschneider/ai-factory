@@ -3,6 +3,43 @@
 Semver: **major** = quebra de config/contrato (chave obrigatória nova no `CONTRACT.md`, op de driver com
 assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de prompt/correção.
 
+## 1.7.0 — 2026-12-23
+- **O site saiu deste repositório** e vive num repositório próprio, com o visual novo. Aqui ficam só os arquivos do
+  plugin, então uma mudança no site não gera mais uma versão do plugin. Os links antigos do site continuam funcionando.
+- **Time configurável (`team`).** Bloco opcional no `factory.config.md` diz quais papéis rodam no projeto: PO,
+  UX/UI, Arquiteto, tech lead, devs, code review, QA, CR e DevOps. Sem o bloco, nada muda. Papel desligado é pulado
+  e nomeado no relatório; comando de papel desligado para. Todo ponto que aciona um papel confere antes se ele está
+  ligado.
+- **Handoff dinâmico:** a task vai para o próximo papel ligado (DEV → CR → QA → DevOps → `done`). Status lógicos
+  novos `ready_to_deploy` e `deployed` (só com DevOps). PO opcional: as tasks podem ir direto para a DEV; tech
+  lead e code review também podem ser desligados.
+- **UX/UI** (`/factory:ux`, worker `po-uxui`): fluxos, estados de tela e wireframes; etapa de UI opcional (tokens,
+  componentes, spec visual). Roda no PO depois do code map (a partir do `standard`, nunca no `lean`), e a DEV chama
+  sozinha quando a task tem tela nova sem wireframe.
+- **Wireframes no PO** quando o UX/UI está desligado (`standard` e `deep`, só com impacto de UI). Triagem ganha
+  "impacto de UI" e "sinal de arquitetura".
+- **Eixo de driver de design** (`drivers/design/`), padrão `claude-artifacts`: Artifacts do claude.ai no canvas de
+  design; sem o conector, cai para `wireframes.md`.
+- **Arquiteto** (`/factory:arch`, agent `arch-architect`, sem `Edit`/`Bash`): componentes, contratos, modelo de
+  dados, integrações, requisitos não funcionais e ADRs. Roda antes do blueprint, com aprovação humana configurável;
+  o tech lead escala para ele (`ESCALATE: architecture:`). Só lista o impacto de infra; quem cria as Stories `ops`
+  é o PO.
+- **DevOps** (`/factory:ops setup | <task> | deploy <env>`, agent `ops-devops`): cria e estende pipelines,
+  implementa Stories `ops` e faz deploy. Deploy `auto` ou `gated` por ambiente, disparado por `qa_done`,
+  `cr_approved` ou à mão. Valores confidenciais só por nome, nunca gravados nem impressos. **Eixo de driver de CI**
+  (`drivers/ci/`): `github-actions` e `gitlab-ci`.
+- **Discovery** (`/factory:discover`, ligado por padrão): entrevista o usuário em rodadas curtas sobre a dor,
+  sucesso, escopo, restrições e integrações, esclarece pontos soltos e monta o checklist de acessos e contas
+  com como conseguir cada um (nunca pede valor confidencial no chat). Modo projeto no `/factory:init` e modo iniciativa antes
+  da triagem do `/factory:po`; pulado quando a iniciativa já está clara. **Muda o comportamento padrão:** desligue
+  com `team.discovery.enabled: false`.
+- `/factory:init` pergunta o time e detecta ferramentas de DevOps e design system; `/factory:start` mostra o time.
+- Papéis novos na tabela de modelos: `po.ux_ui` e `arch.architect` (nível 1), `ops.devops` (nível 2).
+- O demo liga UX/UI e Arquiteto no pipeline do PO.
+- **Ajustes da 1.6.6, que não chegou a sair sozinha:** a chave opcional de caminhos que sempre passam por code review
+  no `lean` passa a se chamar `dev.review_paths`; as instruções descrevem as mesmas regras com texto mais simples; o
+  manifesto do plugin deixa só os campos que o Claude Code lê.
+
 ## 1.6.5 — 2026-12-18
 - O plugin volta para a raiz do repositório: o diretório acompanha a raiz e recusou a 1.6.4, que movia o plugin
   para uma subpasta. Continua sem nenhuma imagem; o site usa o ícone embutido do tema.
@@ -19,39 +56,35 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
   código sem nomear a função; o CHANGELOG não cita mais o nome do arquivo do logo.
 
 ## 1.6.2 — 2026-11-24
-- Logo da documentação em PNG: o diretório só aceita SVG no ícone do próprio plugin, e recusou a 1.5.0 e a 1.6.1
-  por causa do SVG do logo.
+- Logo da documentação em PNG: o diretório recusou a 1.5.0 e a 1.6.1 por causa do logo em SVG.
 
 ## 1.6.1 — 2026-11-24
-- **Sem hook.** O diretório de plugins só aceita hooks e scripts de organizações verificadas e recusou a 1.6.0;
-  `hooks/` saiu, e o plugin volta a ser só texto. O `/factory:start` fica e é a porta de entrada depois de instalar.
-- README, FAQ e política de privacidade voltam a dizer que não há hooks nem arquivo local.
+- A saudação automática da 1.6.0 saiu, porque o diretório de plugins só aceita esse tipo de automação de
+  organizações verificadas. O plugin volta a ser só texto, e o `/factory:start` é a porta de entrada depois de
+  instalar.
+- README, FAQ e política de privacidade voltam a dizer que o plugin não roda nada sozinho nem grava arquivo local.
 
 ## 1.6.0 — 2026-11-24
 - **`/factory:start`**: a fábrica se apresenta para o projeto em que você está. Sem config, mostra o que cada
   fábrica faz e manda para `/factory:demo` ou `/factory:init`; com config, mostra o que está pronto (PO, DEV, QA,
   CR), o trabalho em andamento no tracker e um próximo comando. Só leitura.
-- **Saudação única** por hook `SessionStart` (`hooks/greet.sh`, bash): uma linha depois da 1ª instalação e uma a
-  cada versão minor/major nova ("o que mudou"); silêncio no resto, inclusive em patch. Guarda só a última versão
-  saudada em `$CLAUDE_PLUGIN_DATA`; sem rede, sem telemetria. Idioma pelo `language` do config ou pelo locale.
-  Como o app desktop não exibe mensagem de hook de `SessionStart`, o hook também pede ao Claude uma linha no fim
-  da 1ª resposta da sessão (só uma vez).
-- README, FAQ e política de privacidade atualizados: o plugin agora tem um script (o hook).
+- Saudação automática de uma linha depois da 1ª instalação e a cada versão minor/major nova, sem rede e sem
+  telemetria (retirada na 1.6.1).
 
 ## 1.5.0 — 2026-11-24
 - **Profundidade (`lean` · `standard` · `deep`)** no `/factory:po` e no `/factory:dev`. O PO abre com uma
   **triagem**: procura trabalho já existente no tracker (op nova `search`), confere se bloqueios declarados ainda
-  valem e sugere a profundidade, que você confirma ou força com `--depth`.
+  valem e sugere a profundidade, que você confirma ou escolhe no argumento do comando.
   - `lean`: worker novo `po-brief` (dor, onde mexer com `arquivo:linha`, critérios, riscos; ~80 linhas) → Stories,
-    sem Epic quando é uma só. Na DEV, sem tech-lead, e code review só com diff sensível.
+    sem Epic quando é uma só. Na DEV, sem tech-lead, e code review só com diff arriscado.
   - `standard`: codemap + blueprint enxutos (~300 linhas), sem pesquisa de mercado; tech-lead em modo curto.
   - `deep`: o pipeline de sempre.
 - A profundidade viaja como label `depth:*` e a DEV herda (task sem label = `deep`, comportamento anterior).
   Agentes podem devolver `ESCALATE` para subir a profundidade, sempre com pergunta ao humano.
 - **1 Story = 1 PR revisável**: blueprint não fatia por camada; decisões comuns ficam só no Epic, sem cópia em
   cada Story.
-- Chaves opcionais: `po.default_depth`, `dev.default_depth`, `dev.lean_review_lines`, `dev.sensitive_paths`;
-  papel de modelo `po.brief` (nível 1). A demo roda com `--depth deep`.
+- Chaves opcionais: `po.default_depth`, `dev.default_depth`, `dev.lean_review_lines` e a lista de caminhos que
+  sempre passam por review; papel de modelo `po.brief` (nível 1). A demo roda em profundidade `deep`.
 
 ## 1.4.1 — 2026-10-22
 - README em inglês com **"First 5 minutes"** no topo (instalar → `/factory:demo` → `/factory:init`).
@@ -88,7 +121,7 @@ assinatura nova); **minor** = fábrica, driver ou op nova; **patch** = ajuste de
 - `/factory:cr` e `CONTRACT.md`: caminhos e nomes antigos (`scm/`, `*-pipeline`) trocados pelos do plugin.
 
 ## 1.0.1 — 2026-09-25
-- Repositório também é marketplace (`.claude-plugin/marketplace.json`), adicionável pelo nome `correaschneider/ai-factory`.
+- Repositório também é marketplace, adicionável pelo nome do repositório no GitHub.
 - README: seção de privacidade e do que o plugin executa/envia; ícone; drivers de SCM sem referência a arquivo de credencial.
 
 ## 1.0.0 — 2026-09-25
