@@ -4,7 +4,7 @@ Config-driven **agent factories** that take an idea from the roadmap to reviewed
 tracker in the loop. Each factory is an assembly line with fixed steps, specialized agents in isolated
 contexts and **stopping points where a human decides**.
 
-📖 **Documentation (English / Português):** https://correaschneider.github.io/ai-factory/
+📖 **Documentation (English / Português):** https://correaschneider.github.io/ai-factory-site/
 
 ## First 5 minutes
 
@@ -94,8 +94,8 @@ tracker or post MR comments go through the gates described in each command.
 ## Privacy
 
 The plugin has no server, account or data collection of its own, and sends no data to the plugin author or to
-third parties chosen by the author. Full text: [privacy policy](https://correaschneider.github.io/ai-factory/privacy/)
-· [terms of use](https://correaschneider.github.io/ai-factory/terms/).
+third parties chosen by the author. Full text: [privacy policy](https://correaschneider.github.io/ai-factory-site/privacy/)
+· [terms of use](https://correaschneider.github.io/ai-factory-site/terms/).
 
 <a id="privacidade"></a>Questions or requests about privacy:
 [github.com/correaschneider/ai-factory/issues](https://github.com/correaschneider/ai-factory/issues).
