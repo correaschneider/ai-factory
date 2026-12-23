@@ -15,9 +15,10 @@ Without an argument, it uses the current directory.
 flowchart TD
     A[STEP 0<br/>config already exists?] -->|yes| Q{overwrite,<br/>fill in TBD<br/>or abort?}
     A -->|no| B
-    Q --> B[STEP 1<br/>detect stack]
-    B --> C[STEP 2<br/>tracker: driver + statuses]
-    C --> D[STEP 2.5<br/>confirm suggestions]
+    Q --> B[STEP 1<br/>detect stack, CI, IaC]
+    B --> DI[STEP 0.5<br/>Discovery interview]
+    DI --> C[STEP 2<br/>tracker: driver + statuses]
+    C --> D[STEP 2.5 · 2.6<br/>confirm suggestions + team]
     D --> E[STEP 3<br/>write the config]
     E --> F[STEP 4<br/>validate and report]
 ```
@@ -40,6 +41,17 @@ flowchart TD
 5. **Writes** the config in the contract format.
 6. **Validates** the required keys and says, per factory, what is missing for it to run.
 
+## Discovery and team
+
+- **Discovery interview** (on by default; say "skip" to skip): short rounds about the product, its users and
+  constraints, plus a checklist of the keys, tokens and accounts the factory will need, with how to get each one. Its
+  facts become suggestions for `product` and `team`; it writes `docs/discovery.md`. Never asks for a secret value.
+- **Team:** one round asking which roles are on (Discovery, PO, UX/UI, Architect, tech lead, developers, code
+  review, QA, CR, DevOps), with follow-ups only for what you turned on: UI stage and design system for UX/UI,
+  approval mode for the Architect, CI driver and environments for DevOps (production suggested as `gated`).
+- **DevOps tooling detection:** `.github/workflows/`, `.gitlab-ci.yml`, `*.tf`, `Pulumi.yaml`, `Dockerfile`,
+  `helm/`/`k8s/` and deploy jobs become suggestions for the `devops` block.
+
 ## How it handles what it doesn't know
 
 `/factory:init` **doesn't make up values**. Four possible outcomes for each key:
@@ -56,4 +68,5 @@ When a factory finds a `TBD` with a suggestion, it stops and **shows the suggest
 ## Report
 
 At the end, a table with the detected stack, the chosen driver, the list of pending `TBD`s and whether each factory
-can already run (for example: "QA: postponed, missing `tests.layout.frontend`").
+can already run (for example: "QA: postponed, missing `tests.layout.frontend`"), the roles on and off, and the access
+still missing from the Discovery checklist (names only).

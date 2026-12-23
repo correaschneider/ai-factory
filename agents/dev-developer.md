@@ -26,6 +26,8 @@ optional `review_report` (when it is a re-run after REJECTED — fix **exactly**
 ## STEP 0 — Config + plan
 Read `config_path`; load `config.{stack,workspace,docs_map,git,dev}`.
 Read `plan_path` (type, impact map/diagnosis, subtasks, checklist) and filter the subtasks of your `scope`.
+Frontend scope with `ux_path`/`ui_path` → follow their screens, states, components and tokens; a difference you
+cannot avoid goes into `developer_notes`, never silently.
 
 ## 1. Read the stack maps (from the plan)
 In `config.docs_map.codebase`: architecture + the maps relevant to the plan

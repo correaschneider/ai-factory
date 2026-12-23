@@ -24,6 +24,8 @@ If empty, ask which task to plan (format in `config.issue.id_regex`).
 ## 1. Fetch the task + blueprint
 - `task = tracker.fetch({task_id})`; `blueprint = tracker.read_blueprint({task_id})`.
 - Extract from the blueprint: acceptance criteria, described endpoints/models, screens/routes, error codes/statuses.
+- When `docs/initiatives/{name}/ux.md` exists: every screen **state** it lists (empty, loading, error, no-permission)
+  becomes at least one frontend scenario.
 - **Gate:** `task.logical_status == qa_gate`. If not, **STOP** and report (do not re-plan a task already in QA).
 
 ## 2. Initiative folder

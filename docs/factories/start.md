@@ -14,10 +14,11 @@ It only reads: no file is written, nothing changes in the tracker, no build or c
 | Project state | Answer |
 |---|---|
 | No `docs/factory.config.md` | what the PO, DEV, QA and CR factories do, and where to start: `/factory:demo` (a sample project, about 2 minutes) or `/factory:init` (set up this project) |
-| With config | which factories are ready and, for those that are not, the missing config keys; stories waiting in the backlog or for QA, when the tracker can be listed; recent initiatives; **one** next command |
+| With config | the team (roles on and off), which factories are ready and, for those that are not, the missing config keys; stories waiting in the backlog or for QA, when the tracker can be listed; recent initiatives; **one** next command |
 
-The next command follows a fixed order: fill what blocks a factory → QA for a story waiting for it → DEV for a
-story in the backlog → PO for a new initiative.
+The next command follows a fixed order: fill what blocks a factory → QA, CR or DevOps for a story waiting for them
+(only roles that are on) → DEV for a story in the backlog → PO for a new initiative (or DEV on a hand-made task when
+the PO is off).
 
 ## When to run it
 

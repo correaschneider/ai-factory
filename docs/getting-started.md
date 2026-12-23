@@ -50,6 +50,11 @@ docs folders) and writes `docs/factory.config.md`. Whatever it cannot infer safe
 with the reason next to it. When it has a guess backed by evidence (for example, a framework outside the
 known list), it asks before writing.
 
+Before configuring, `/factory:init` runs the **Discovery interview** (say "skip" to skip): a few short rounds about
+the product and its users, and a checklist of the keys, tokens and accounts the factory will need, with how to get each
+one. It also asks which roles your team has (the `team` block): Discovery, PO, UX/UI, Architect, tech lead, developers,
+code review, QA, CR and DevOps.
+
 Review the file, fill in the `TBD`s and **commit it**: the config is part of the project and applies to the whole team.
 
 !!! warning "The rule that trips people up the most"
@@ -63,7 +68,7 @@ Review the file, fill in the `TBD`s and **commit it**: the config is part of the
 /factory:po Login with Google
 ```
 
-The PO factory first triages the initiative and suggests a depth; at `deep` it researches how the market solves the problem, maps what already exists in the code, writes the
+The PO factory first interviews you about the initiative when it is not clear yet (Discovery), then triages it and suggests a depth; at `deep` it researches how the market solves the problem, maps what already exists in the code, writes the
 blueprint and creates **1 Epic + 1 Story per feature** in the tracker. Everything goes into
 `docs/initiatives/login-with-google/`.
 
@@ -73,8 +78,10 @@ Review the blueprint and the stories. Then, one story at a time:
 /factory:dev APP-012
 ```
 
-The DEV factory plans, implements, reviews, validates the build and moves the task to `qa_gate`. If the
-team's flow has code review on MR/PR:
+With UX/UI or the Architect on, their steps run inside the PO pipeline (wireframes, `architecture.md` and ADRs).
+
+The DEV factory plans, implements, reviews, validates the build and hands the task to the next role that is on
+(`review_gate`, `qa_gate` or `done`). If the team's flow has code review on MR/PR:
 
 ```text
 /factory:cr APP-012
@@ -87,6 +94,11 @@ And, finally:
 ```
 
 The QA factory writes and runs the tests, records the evidence and closes the task, or opens bugs linked to it.
+With DevOps on, the task goes to `ready_to_deploy` instead, and the deploy follows each environment's rule:
+
+```text
+/factory:ops deploy staging APP-012
+```
 
 ## 5. Choose the models (optional)
 

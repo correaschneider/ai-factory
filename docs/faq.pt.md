@@ -17,16 +17,24 @@ As instruções do plugin são em inglês, mas tudo o que a fábrica produz (art
 comentários no tracker e no MR, mensagens para você) sai no idioma de `language` do `factory.config.md`, por
 exemplo `pt-BR` ou `en`. Sem essa chave, ela responde no idioma em que você escreve.
 
-## Preciso usar as quatro fábricas?
+## Preciso usar todas as fábricas?
 
 Não. Cada uma roda sozinha, desde que a task esteja no status de entrada dela. Dá para usar só a CR para
-revisar MRs, ou só a QA para testar o que o time desenvolveu à mão.
+revisar MRs, ou só a QA para testar o que o time desenvolveu à mão. O bloco `team` do config liga e desliga papéis:
+com o PO desligado, as tasks vão direto para o `/factory:dev`; com o QA desligado, a DEV entrega ao próximo papel ligado.
+
+## A fábrica pede minhas chaves ou tokens?
+
+Ela diz quais são necessários, nunca pede o valor. A entrevista do Discovery monta um checklist das chaves, tokens e
+contas que o trabalho precisa, com como conseguir cada um e onde guardar (login da CLI, conector MCP, variável de
+ambiente ou secret do CI). Nunca cole um segredo no chat; se escapar, revogue e crie outro.
 
 ## A fábrica faz push ou merge sozinha?
 
 - **Push:** só se o config mandar. Com `dev.commit.push: manual` a DEV não faz push; com `mr` ela abre o
   Merge Request.
 - **Merge:** nunca. Aprovar é decisão humana; a fábrica CR recomenda, e você aprova ou reprova.
+- **Deploy:** só com o papel DevOps ligado, e por ambiente: `auto` faz deploy no gatilho, `gated` espera o seu sim.
 - **Garantias fixas:** nenhuma fábrica commita em branch protegida, e nenhuma faz `push --force`.
 
 ## O que acontece quando o agente não sabe algo?

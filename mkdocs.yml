@@ -22,17 +22,23 @@ theme:
     - search.suggest
     - content.code.copy
     - content.tabs.link
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: blue grey
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-night, name: Dark mode }
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: blue grey
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-sunny, name: Light mode }
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - search
@@ -73,6 +79,10 @@ nav:
       - factories/dev.md
       - factories/qa.md
       - factories/cr.md
+      - factories/discover.md
+      - factories/ux.md
+      - factories/arch.md
+      - factories/ops.md
   - Reference:
       - Configuration: reference/config.md
       - Drivers: reference/drivers.md

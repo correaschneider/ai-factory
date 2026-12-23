@@ -124,6 +124,8 @@ models:                               # opcional
 | `po` | desempate da triagem de profundidade (`default_depth`) | PO |
 | `dev` | divisão back/front, posição do doc sync, tentativas, commit e push; profundidade padrão, limiar de review e caminhos que sempre passam por review no lean | DEV |
 | `models` | modelo por papel | todas |
+| `team` | quais papéis rodam (Discovery, PO, UX/UI, arquiteto, tech lead, devs, code review, QA, CR, DevOps); ausente = padrões (Discovery ligado; UX/UI, arquiteto e DevOps desligados) | todas |
+| `devops` | driver de CI, pipelines, ambientes, aprovação de deploy, cofre de segredos (só com `team.devops.enabled`) | DevOps |
 
 ## Chaves obrigatórias por fábrica
 
@@ -152,6 +154,48 @@ models:                               # opcional
     `tracker.status.{review_gate, in_review, review_approved, review_returned}` (`review_gate` diferente de
     `in_review`), `scm.driver`, `scm.repos`, `scm.mr_target`, `scm.branch_convention`, `workspace.root`,
     `stack`, `docs_map.codebase`.
+
+## Time e DevOps
+
+Opcional. Diz quais papéis a fábrica pode rodar no projeto. Ausente → os padrões
+(Discovery, PO, tech lead, devs, code review, QA e CR ligados; UX/UI, Arquiteto e DevOps desligados). Regras completas no
+[`CONTRACT.md`](https://github.com/correaschneider/ai-factory/blob/main/CONTRACT.md) → "Team".
+
+```yaml
+team:
+  discovery:   { enabled: true }        # entrevista no init e antes da triagem do PO
+  po:          { enabled: true }        # false → as tasks vão direto para o /factory:dev
+  ux_ui:
+    enabled: false
+    from_depth: standard                # nunca no lean
+    ui: true                            # também a etapa visual
+    design: { driver: claude-artifacts } # Artifacts do claude.ai, canvas de design
+    design_system: docs/design-system
+  architect:
+    enabled: false
+    from_depth: standard
+    adr_dir: docs/adr
+    approval: human                     # human | auto
+  tech_lead:   { enabled: true }
+  devs:        { backend: true, frontend: true }
+  code_review: { enabled: true }
+  qa:          { enabled: true }
+  cr:          { enabled: true }
+  devops:      { enabled: false }       # true → o bloco devops vira obrigatório
+
+devops:
+  ci: { driver: github-actions, pipeline_dir: .github/workflows }
+  iac: none
+  container: docker
+  environments:
+    staging:    { deploy: auto,  trigger: qa_done }
+    production: { deploy: gated, trigger: manual, final: true }
+  vault: { provider: github }          # onde o CI guarda segredos; só referência, nunca o valor
+```
+
+- Papel desligado é **pulado e nomeado** no relatório final; o comando avulso dele **para** e diz qual chave liga.
+- O próximo status depois de DEV, CR e QA depende dos papéis ligados (DEV → CR → QA → DevOps → `done`).
+- Ligar UX/UI, Arquiteto ou DevOps habilita os comandos deles: [`/factory:ux`](../factories/ux.md), [`/factory:arch`](../factories/arch.md), [`/factory:ops`](../factories/ops.md).
 
 ## Pegadinhas
 

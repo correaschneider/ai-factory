@@ -79,7 +79,9 @@ writing the reason. Without an explicit answer, nothing happens.
 1. **On each MR:** the full review, with the verdict and your reason.
 2. **On the task:** the summary (MRs reviewed and skipped, verdict, reason, next actions).
 3. **Status:**
-    - approved → `review_approved` (and the `approved` label, if configured): **moves forward**;
+    - approved → `review_approved` (and the `approved` label, if configured): **moves forward**. With the `team` block,
+      it moves to the next role that is on instead (`qa_gate`, `ready_to_deploy` or `done`), and environments with
+      `trigger: cr_approved` deploy (`gated` ones after your yes);
     - rejected → `review_returned`: **goes back** to development.
 
 ## Config it requires

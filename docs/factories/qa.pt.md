@@ -80,11 +80,13 @@ Lê rotas, guards, templates e componentes antes de escrever e monta uma **tabel
    *slow motion* e resolução do config.
 6. **Coleta** vídeos, screenshots e resultados em `docs/initiatives/<nome>/evidence/<data-hora>/`.
 7. **Reporta:**
-    - **tudo passou:** comenta o relatório, move para **`done`** e aplica a label `approved`;
+    - **tudo passou:** comenta o relatório, move para **`done`** (ou **`ready_to_deploy`** com DevOps ligado) e aplica
+      a label `approved`; os ambientes com `trigger: qa_done` recebem deploy em seguida (os `gated` depois do seu sim);
     - **houve falha:** abre **um bug por teste falho**, ligado à task (não ao épico), e comenta o resumo. A
       task fica em `in_qa`.
 
-O relatório (`qa-report-<task>.md`) traz uma tabela por cenário e métricas de tempo.
+O relatório (`qa-report-<task>.md`) traz uma tabela por cenário e métricas de tempo. Quando a iniciativa tem `ux.md`,
+cada estado de tela listado (vazio, carregando, erro, sem permissão) vira pelo menos um cenário E2E.
 
 ## Config que ela exige
 
